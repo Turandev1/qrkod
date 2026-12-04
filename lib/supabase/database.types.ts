@@ -278,6 +278,9 @@ isOneToOne: false
             "can_manage_role":
 { Args: { "target_role_id": string }; Returns: boolean
                            },
+"can_manage_user":
+{ Args: { "target_id": string }; Returns: boolean
+                           },
 "has_permission":
 { Args: { "perm": string }; Returns: boolean
                            },
@@ -286,6 +289,12 @@ isOneToOne: false
                            },
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: string[]
+                           },
+"permissions_of":
+{ Args: { "target_id": string }; Returns: string[]
+                           },
+"revoke_sessions":
+{ Args: { "target_id": string }; Returns: undefined
                            }
           }
           Enums: {

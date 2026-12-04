@@ -6,6 +6,7 @@ import { assertLocalUrl } from "./env";
 import { cleanup, createWorld, type World } from "./fixtures";
 import { accessTests } from "./suites/access";
 import { functionTests } from "./suites/functions";
+import { managementTests } from "./suites/management";
 import { readTests } from "./suites/reads";
 import { openTicketTests } from "./suites/tickets";
 import { writeTests } from "./suites/writes";
@@ -42,4 +43,5 @@ describe("rbac", () => {
   writeTests(get);
   accessTests(get);
   openTicketTests(get);
+  managementTests(get);
 });

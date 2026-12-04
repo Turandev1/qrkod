@@ -31,6 +31,24 @@ Seed istifadə olunmayan bazada (bulud) bir dəfə işə salın. Parolu sahib ö
 pnpm create-super-admin
 ```
 
+## QR kodlar və telefonda yoxlama
+
+QR kodda `APP_URL`-dan başlayan ünvan olur. **Çap etməzdən əvvəl daimi domeni seçin:** domen dəyişsə, stikerlər işləməz.
+
+Telefonda lokal yoxlamaq üçün telefon və kompüter eyni şəbəkədə olmalıdır. `.env.local`-da `APP_URL=http://<kompüterin-IP-si>:3000` yazın, sonra:
+
+```bash
+pnpm build
+```
+
+```bash
+pnpm start
+```
+
+Kompüterdə `http://localhost:3000` ünvanından daxil olun (IP ünvanı ilə giriş http-də işləmir), **QR çapı** bölməsində stikeri açın və telefonla skan edin (ekrandan da olar). Telefon açmasa, kompüterin firewall-unda 3000 portunu yoxlayın.
+
+Yalnız etibarlı şəbəkədə edin: server bu halda şəbəkəyə açıqdır, nümunə hesabların parolu isə repozitoriyadadır.
+
 ## Yoxlamalar
 
 | Əmr | Nə edir |
@@ -52,7 +70,7 @@ pnpm create-super-admin
 
 1. Supabase layihəsi yaradın, miqrasiyaları tətbiq edin: `pnpm exec supabase link`, sonra `pnpm exec supabase db push`.
 2. Supabase panelində **yeni istifadəçi qeydiyyatını söndürün** (Authentication → Sign In / Providers → Allow new users to sign up). Hesabları yalnız admin yaradır.
-3. Vercel layihəsində `.env.example`-dakı üç dəyişəni əlavə edin.
+3. Vercel layihəsində `.env.example`-dakı dəyişənləri əlavə edin. `APP_URL` QR kodlara yazılan daimi domendir.
 4. `.env.local`-ı buludun açarları ilə doldurub `pnpm create-super-admin` işə salın.
 5. `owner_companies` cədvəlində "Sahib şirkət" adını həqiqi adla əvəz edin.
 6. Vercel Firewall-da **bütün `POST` sorğuları** üçün IP üzrə say limiti qoyun (yalnız `/login` yolu kifayət deyil: giriş əməliyyatını başqa ünvana da göndərmək olar). Giriş sorğuları Supabase-ə serverin IP-sindən gedir, ona görə Supabase-in IP limiti hamı üçün ortaqdır.

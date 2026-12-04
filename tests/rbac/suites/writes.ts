@@ -263,6 +263,16 @@ export function writeTests(world: () => World) {
     const { table, editColumn } = resource;
     const original = table === "customers" ? "address" : "model";
 
+    // A store with equipment cannot be archived, so its fridge is elsewhere meanwhile.
+    // The technician still sees the store through the ticket.
+    const moveFridge = async (to: "a" | "c") => {
+      if (table !== "customers") return;
+      const { admin, customer, equipment } = world();
+      must(await admin.from("equipment").update({ customer_id: customer[to] }).eq("id", equipment.a));
+    };
+    beforeAll(() => moveFridge("c"));
+    afterAll(() => moveFridge("a"));
+
     describe.each(ROLE_KEYS)("as %s", (role) => {
       const can = (action: string) =>
         (ROLE_PERMISSIONS[role] as readonly string[]).includes(`${table}.${action}`);

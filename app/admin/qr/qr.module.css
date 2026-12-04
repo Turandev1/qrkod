@@ -1,0 +1,74 @@
+/* 2 x 3 stickers of 90 x 88 mm fit inside these margins (190 x 277 mm). */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+.warning {
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--danger);
+  border-radius: 8px;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* inline-block, not grid or flex: browsers do not split a line box across pages. */
+.item {
+  display: inline-block;
+  vertical-align: top;
+  margin: 0 1.5mm 3mm;
+  break-inside: avoid;
+}
+
+.sticker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 90mm;
+  height: 88mm;
+  padding: 3mm;
+  overflow: hidden;
+  border: 0.3mm dashed #888;
+  background: #fff;
+  color: #000;
+  line-height: 1.25;
+  text-align: center;
+  print-color-adjust: exact;
+}
+
+.sticker p {
+  max-width: 100%;
+  margin: 0;
+}
+
+.sticker .instruction {
+  font-size: 3.8mm;
+  font-weight: 600;
+}
+
+/* Includes the quiet zone: one module is about 1 mm. */
+.qr {
+  flex-shrink: 0;
+  width: 52mm;
+  height: 52mm;
+}
+
+.qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sticker .code {
+  font-family: ui-monospace, monospace;
+  font-size: 8mm;
+  font-weight: 700;
+}
+
+.sticker .detail {
+  overflow: hidden;
+  font-size: 3.5mm;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

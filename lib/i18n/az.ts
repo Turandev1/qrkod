@@ -1,4 +1,5 @@
-// All user-facing text lives here (Russian is added in the full version).
+// User-facing text (Russian is added in the full version). Shared text is here; each
+// admin section has its own az-<section>.ts next to this file.
 export const az = {
   appName: "QR Servis",
   home: {
@@ -19,6 +20,41 @@ export const az = {
   error: {
     title: "Xəta baş verdi",
     retry: "Yenidən cəhd et",
+  },
+  common: {
+    add: "Əlavə et",
+    save: "Yadda saxla",
+    saved: "Yadda saxlanıldı.",
+    pending: "Gözləyin…",
+    edit: "Redaktə et",
+    back: "Geri",
+    search: "Axtar",
+    archive: "Arxivə göndər",
+    restore: "Arxivdən qaytar",
+    archived: "Arxivdə",
+    showArchived: "Arxivi göstər",
+    showCurrent: "Aktivləri göstər",
+    empty: "Heç nə tapılmadı.",
+    optional: "(məcburi deyil)",
+    actions: "Əməliyyatlar",
+    failed: "Əməliyyat alınmadı. Yenidən cəhd edin.",
+    denied: "Bu əməliyyata icazəniz yoxdur.",
+    invalidPhone: "Telefon nömrəsi yanlışdır. Nümunə: +994 50 123 45 67.",
+  },
+  nav: {
+    users: "İstifadəçilər",
+    customers: "Mağazalar",
+    equipment: "Soyuducular",
+    qr: "QR çapı",
+    dispatch: "Dispetçer",
+    reports: "Hesabatlar",
+  },
+  publicPage: {
+    title: "Servis müraciəti",
+    equipment: "Soyuducu",
+    model: "Model",
+    store: "Mağaza",
+    comingSoon: "Müraciət forması tezliklə burada olacaq.",
   },
   sections: {
     admin: "Admin paneli",
