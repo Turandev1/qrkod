@@ -11,20 +11,24 @@ Lazımdır: Node 24, pnpm, Docker və ya Podman.
 pnpm install
 ```
 
-Podman işlədilirsə (hər yeni terminalda):
-
-```bash
-systemctl --user start podman.socket && export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock
-```
+Docker-ə icazə yoxdursa, `pnpm db:*` əmrləri avtomatik Podman işlədir (`scripts/supabase.sh`).
 
 ```bash
 pnpm db:start
 ```
 
-`.env.example` faylını `.env.local` adı ilə köçürün və açarları `pnpm exec supabase status -o env` nəticəsindən yazın.
+`.env.example` faylını `.env.local` adı ilə köçürün və açarları `pnpm db:status` nəticəsindən yazın.
 
 ```bash
 pnpm dev
+```
+
+## İlk super admin
+
+Seed istifadə olunmayan bazada (bulud) bir dəfə işə salın. Parolu sahib özü yazır:
+
+```bash
+pnpm create-super-admin
 ```
 
 ## Yoxlamalar
@@ -32,7 +36,7 @@ pnpm dev
 | Əmr | Nə edir |
 |---|---|
 | `pnpm test` | Vahid testlər |
-| `pnpm test:rbac` | İcazə və RLS testləri (lokal Supabase işləməlidir, nümunə məlumatı yenidən yaradır) |
+| `pnpm test:rbac` | İcazə və RLS testləri (lokal Supabase işləməlidir; öz test məlumatını yaradıb silir) |
 | `pnpm typecheck`, `pnpm lint`, `pnpm build` | Tiplər, kod qaydaları, yığım |
 
 ## Qovluqlar
@@ -49,3 +53,6 @@ pnpm dev
 1. Supabase layihəsi yaradın, miqrasiyaları tətbiq edin: `pnpm exec supabase link`, sonra `pnpm exec supabase db push`.
 2. Supabase panelində **yeni istifadəçi qeydiyyatını söndürün** (Authentication → Sign In / Providers → Allow new users to sign up). Hesabları yalnız admin yaradır.
 3. Vercel layihəsində `.env.example`-dakı üç dəyişəni əlavə edin.
+4. `.env.local`-ı buludun açarları ilə doldurub `pnpm create-super-admin` işə salın.
+5. `owner_companies` cədvəlində "Sahib şirkət" adını həqiqi adla əvəz edin.
+6. Vercel Firewall-da **bütün `POST` sorğuları** üçün IP üzrə say limiti qoyun (yalnız `/login` yolu kifayət deyil: giriş əməliyyatını başqa ünvana da göndərmək olar). Giriş sorğuları Supabase-ə serverin IP-sindən gedir, ona görə Supabase-in IP limiti hamı üçün ortaqdır.

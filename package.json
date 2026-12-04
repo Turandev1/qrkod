@@ -10,9 +10,12 @@
     "test": "vitest run --project unit",
     "test:rbac": "vitest run --project rbac",
     "typecheck": "tsc --noEmit",
-    "db:start": "supabase start",
-    "db:stop": "supabase stop",
-    "db:reset": "supabase db reset"
+    "create-super-admin": "node --env-file=.env.local scripts/create-super-admin.mjs",
+    "db:start": "sh scripts/supabase.sh start",
+    "db:stop": "sh scripts/supabase.sh stop",
+    "db:reset": "sh scripts/supabase.sh db reset",
+    "db:status": "sh scripts/supabase.sh status -o env",
+    "db:types": "sh scripts/supabase.sh gen types typescript --local > lib/supabase/database.types.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

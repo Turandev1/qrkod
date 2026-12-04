@@ -1,0 +1,21 @@
+#!/bin/sh
+# Podman's Docker-compatible API applies a process limit of 0 when the Docker CLI
+# sends none, so containers cannot fork. Lift the limit on every new container.
+real=/usr/bin/docker
+case "$1" in
+  run | create)
+    cmd=$1
+    shift
+    exec "$real" "$cmd" --pids-limit -1 "$@"
+    ;;
+  container)
+    case "$2" in
+      run | create)
+        cmd=$2
+        shift 2
+        exec "$real" container "$cmd" --pids-limit -1 "$@"
+        ;;
+    esac
+    ;;
+esac
+exec "$real" "$@"
