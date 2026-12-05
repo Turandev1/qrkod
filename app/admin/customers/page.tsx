@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
 import { azDirectory } from "@/lib/i18n/az-directory";
@@ -31,61 +33,112 @@ export default async function CustomersPage({
   });
   const customers = all.filter((c) => matches(query, c.name, c.address, c.phone));
 
+  const filtered = Boolean(query);
+
   return (
     <>
-      <div className="page-head">
-        <h1>{az.nav.customers}</h1>
-        {can.has("customers.create") && (
-          <Link href="/admin/customers/new" className="button">
-            {text.add}
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title={az.nav.customers}
+        subtitle={archived ? az.common.showArchived : undefined}
+        actions={
+          can.has("customers.create") && (
+            <Link href="/admin/customers/new" className="button">
+              + {text.add}
+            </Link>
+          )
+        }
+      />
 
-      <form className="toolbar" key={`${archived}:${query}`}>
-        <input name="q" type="search" placeholder={text.search} defaultValue={query} />
+      <form className="toolbar" role="search">
+        <input
+          name="q"
+          type="search"
+          placeholder={text.search}
+          aria-label={text.search}
+          defaultValue={query}
+          autoComplete="off"
+        />
         {archived && <input type="hidden" name="archived" value="1" />}
         <button type="submit">{az.common.search}</button>
-        <Link href={archived ? "/admin/customers" : "/admin/customers?archived=1"}>
-          {archived ? az.common.showCurrent : az.common.showArchived}
-        </Link>
+        <div className="segmented">
+          <Link
+            href={`/admin/customers${query ? `?q=${encodeURIComponent(query)}` : ""}`}
+            aria-current={!archived ? "page" : undefined}
+          >
+            {az.common.showCurrent}
+          </Link>
+          <Link
+            href={`/admin/customers?archived=1${query ? `&q=${encodeURIComponent(query)}` : ""}`}
+            aria-current={archived ? "page" : undefined}
+          >
+            {az.common.showArchived}
+          </Link>
+        </div>
+        {query && (
+          <Link
+            href={archived ? "/admin/customers?archived=1" : "/admin/customers"}
+            className="button secondary small"
+          >
+            {az.common.clear}
+          </Link>
+        )}
+        <span className="toolbar__count" aria-live="polite">
+          {customers.length} / {all.length}
+        </span>
       </form>
 
       {customers.length === 0 ? (
-        <p className="muted">{az.common.empty}</p>
+        <EmptyState
+          icon={filtered ? "🔎" : "🏪"}
+          title={filtered ? "Nəticə tapılmadı" : az.common.empty}
+          text={filtered ? `"${query}" üzrə heç nə tapılmadı.` : undefined}
+          action={
+            can.has("customers.create") && !archived ? (
+              <Link href="/admin/customers/new" className="button">
+                + {text.add}
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>{text.name}</th>
-                <th>{text.address}</th>
-                <th>{text.phone}</th>
-                <th>{az.common.actions}</th>
+                <th scope="col">{text.name}</th>
+                <th scope="col">{text.address}</th>
+                <th scope="col">{text.phone}</th>
+                <th scope="col">{az.common.actions}</th>
               </tr>
             </thead>
             <tbody>
               {customers.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    {c.name} {archived && <span className="badge">{az.common.archived}</span>}
+                    <strong>{c.name}</strong>{" "}
+                    {archived && <span className="badge">{az.common.archived}</span>}
                   </td>
                   <td>{c.address}</td>
-                  <td>{c.phone}</td>
+                  <td>{c.phone ?? <span className="muted">—</span>}</td>
                   <td>
                     <div className="row-actions">
                       {can.has("equipment.view") && (
                         <Link
+                          className="button secondary small"
                           href={`/admin/equipment?customer=${c.id}${archived ? "&archived=1" : ""}`}
                         >
                           {text.fridges}
                         </Link>
                       )}
                       {!archived && can.has("equipment.print_qr") && (
-                        <Link href={`/admin/qr?customer=${c.id}`}>{azDirectory.printQr}</Link>
+                        <Link className="button secondary small" href={`/admin/qr?customer=${c.id}`}>
+                          {azDirectory.printQr}
+                        </Link>
                       )}
                       {!archived && can.has("customers.edit") && (
-                        <Link href={`/admin/customers/${c.id}`}>{az.common.edit}</Link>
+                        <Link className="button secondary small" href={`/admin/customers/${c.id}`}>
+                          {az.common.edit}
+                        </Link>
                       )}
                       {can.has("customers.delete") && (
                         <ActionForm
@@ -93,7 +146,7 @@ export default async function CustomersPage({
                           action={(archived ? restoreCustomer : archiveCustomer).bind(null, c.id)}
                           submitLabel={archived ? az.common.restore : az.common.archive}
                           confirm={archived ? undefined : text.archiveConfirm}
-                          buttonClassName="secondary"
+                          buttonClassName={archived ? "secondary small" : "danger small"}
                         />
                       )}
                     </div>

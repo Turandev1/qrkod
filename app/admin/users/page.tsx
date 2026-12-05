@@ -91,7 +91,9 @@ export default async function UsersPage() {
                   </td>
                   <td>
                     {editable.has(person.id) && (
-                      <Link href={`/admin/users/${person.id}`}>{az.common.edit}</Link>
+                      <Link className="button secondary small" href={`/admin/users/${person.id}`}>
+                        {az.common.edit}
+                      </Link>
                     )}
                   </td>
                 </tr>

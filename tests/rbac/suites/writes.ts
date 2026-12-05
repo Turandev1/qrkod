@@ -128,7 +128,8 @@ const RESOURCES: Resource[] = [
       customer_id: w.customer.c,
       owner_company_id: w.company,
     }),
-    target: (w) => w.equipment.a,
+    // No ticket on it: a fridge with an open one cannot be archived.
+    target: (w) => w.equipment.free,
   },
 ];
 

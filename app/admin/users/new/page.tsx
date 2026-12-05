@@ -13,10 +13,10 @@ export default async function NewUserPage() {
 
   return (
     <>
-      <p>
+      <div className="page-head">
+        <h1>{azUsers.newTitle}</h1>
         <Link href="/admin/users">{az.common.back}</Link>
-      </p>
-      <h1>{azUsers.newTitle}</h1>
+      </div>
       <div className="card">
         <ActionForm action={createUser} submitLabel={az.common.add}>
           <label>

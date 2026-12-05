@@ -1,0 +1,433 @@
+/* ============================================================
+   The public request page — Refined Operations Dashboard
+   Made for a small phone screen.
+   ============================================================ */
+
+main.page {
+  padding-top: var(--space-5, 1.25rem);
+  padding-bottom: var(--space-6, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Equipment info card ---- */
+.equipment {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--space-1, 0.25rem) var(--space-4, 1rem);
+  margin: 0 0 var(--space-4, 1rem);
+  padding: var(--space-4, 1rem);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(15, 23, 42, 0.04));
+}
+
+.equipment dt {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
+}
+
+.equipment dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+}
+
+/* ---- Field groups ---- */
+.fields,
+.faults {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 1rem);
+}
+
+/* ---- Fault-type selection ---- */
+.faults {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+}
+
+.faults legend {
+  margin-bottom: var(--space-2, 0.5rem);
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+}
+
+/* Large tappable rows; overrides the column layout of .form label. */
+.faults label.fault {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3, 0.75rem);
+  min-height: var(--touch, 44px);
+  margin-bottom: 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-sm, 6px);
+  font-weight: 500;
+  color: var(--text, #0f172a);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.faults label.fault:hover {
+  border-color: var(--border-strong, #cbd5e1);
+  background: var(--bg-subtle, #f8fafc);
+}
+
+.faults label.fault:has(input:checked) {
+  border-color: var(--accent, #1d4ed8);
+  background: var(--accent-soft, #eff6ff);
+  box-shadow: 0 0 0 1px var(--accent, #1d4ed8);
+}
+
+/* Checkmark on the selected card */
+.faults label.fault:has(input:checked)::after {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--accent, #1d4ed8);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.faults label.fault:has(input:focus-visible) {
+  box-shadow: var(--shadow-focus, 0 0 0 3px rgba(29, 78, 216, 0.25));
+}
+
+.fault input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent, #1d4ed8);
+  cursor: pointer;
+}
+
+/* ---- Labelled field with a hint / counter ---- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+}
+
+.counter {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--text-muted, #64748b);
+  font-variant-numeric: tabular-nums;
+}
+
+.counter[data-warn="true"] {
+  color: var(--warning, #b45309);
+  font-weight: 600;
+}
+
+/* ---- File picker (drop-zone style) ---- */
+label.picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1, 0.25rem);
+  min-height: calc(var(--touch, 44px) * 2);
+  padding: var(--space-4, 1rem);
+  border: 2px dashed var(--border-strong, #cbd5e1);
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-muted, #64748b);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+label.picker:hover {
+  border-color: var(--accent, #1d4ed8);
+  background: var(--accent-soft, #eff6ff);
+  color: var(--accent, #1d4ed8);
+}
+
+label.picker:focus-within {
+  border-color: var(--accent, #1d4ed8);
+  box-shadow: var(--shadow-focus, 0 0 0 3px rgba(29, 78, 216, 0.25));
+}
+
+label.picker[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+label.picker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.pickerIcon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* ---- Attached files (thumbnail grid) ---- */
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--space-2, 0.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  min-width: 0;
+  padding: var(--space-2, 0.5rem);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.75rem;
+}
+
+.filePreview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--radius-sm, 6px) - 2px);
+  background: var(--bg-subtle, #f8fafc);
+  color: var(--text-muted, #64748b);
+  font-size: 1.5rem;
+}
+
+.filePreview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text, #0f172a);
+}
+
+.fileRemove {
+  position: absolute;
+  top: var(--space-1, 0.25rem);
+  right: var(--space-1, 0.25rem);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fileRemove:hover {
+  background: rgba(15, 23, 42, 0.85);
+}
+
+/* ---- Upload progress ---- */
+.progress {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  accent-color: var(--accent, #1d4ed8);
+}
+
+.progress::-webkit-progress-bar {
+  background: var(--border, #e2e8f0);
+  border-radius: 999px;
+}
+
+.progress::-webkit-progress-value {
+  background: var(--accent, #1d4ed8);
+  border-radius: 999px;
+}
+
+.progress::-moz-progress-bar {
+  background: var(--accent, #1d4ed8);
+  border-radius: 999px;
+}
+
+/* ---- Sticky submit bar ---- */
+.submitBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--space-3, 0.75rem) 0 max(var(--space-3, 0.75rem), env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg, #ffffff) 65%, transparent);
+}
+
+.submitBar button {
+  width: 100%;
+}
+
+/* Spinner inside the submit button */
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: var(--space-2, 0.5rem);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 999px;
+  vertical-align: -0.15em;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* ---- Ticket number display ---- */
+.numberRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3, 0.75rem);
+  flex-wrap: wrap;
+}
+
+.number {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text, #0f172a);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.copy {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+/* ---- Success section (ticket created) ---- */
+main.page section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 0.75rem);
+  padding: var(--space-5, 1.25rem);
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(15, 23, 42, 0.04));
+}
+
+main.page section > p {
+  margin: 0;
+}
+
+/* Success heading focus ring (programmatic focus target) */
+main.page section h2[tabindex="-1"] {
+  scroll-margin-top: var(--space-4, 1rem);
+  padding: var(--space-1, 0.25rem);
+  margin: calc(var(--space-1, 0.25rem) * -1);
+  border-radius: var(--radius-sm, 6px);
+}
+
+main.page section h2[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus, 0 0 0 3px rgba(29, 78, 216, 0.25));
+}
+
+/* Status blocks inside the success section */
+main.page section div[role="status"],
+main.page section div[role="alert"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 0.5rem);
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  border-radius: var(--radius-sm, 6px);
+}
+
+main.page section div[role="alert"] {
+  background: var(--danger-soft, #fef2f2);
+  border: 1px solid #fecaca;
+}
+
+main.page section div[role="status"] {
+  background: var(--bg-subtle, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+main.page section div[role="status"] > p,
+main.page section div[role="alert"] > p {
+  margin: 0;
+}
+
+/* Failed upload list inside the success section */
+.failedList {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 0.25rem);
+  font-size: 0.875rem;
+}
+
+/* ---- "Already open" notice ---- */
+.notice {
+  margin: var(--space-4, 1rem) 0 0;
+  padding: var(--space-4, 1rem);
+  background: var(--bg-subtle, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: var(--radius-md, 10px);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+main.page > p[role="status"] {
+  margin: var(--space-4, 1rem) 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}

@@ -8,14 +8,16 @@ export default async function AdminPage() {
 
   return (
     <>
-      <h1>{az.sections.admin}</h1>
-      <ul>
+      <div className="page-head">
+        <h1>{az.sections.admin}</h1>
+      </div>
+      <div className="card-grid">
         {ADMIN_SECTIONS.filter((s) => user.permissions.has(s.permission)).map((s) => (
-          <li key={s.href}>
-            <Link href={s.href}>{s.label}</Link>
-          </li>
+          <Link key={s.href} href={s.href} className="card tile">
+            {s.label}
+          </Link>
         ))}
-      </ul>
+      </div>
     </>
   );
 }

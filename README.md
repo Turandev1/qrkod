@@ -45,9 +45,27 @@ pnpm build
 pnpm start
 ```
 
-Kompüterdə `http://localhost:3000` ünvanından daxil olun (IP ünvanı ilə giriş http-də işləmir), **QR çapı** bölməsində stikeri açın və telefonla skan edin (ekrandan da olar). Telefon açmasa, kompüterin firewall-unda 3000 portunu yoxlayın.
+`pnpm dev` ilə də olar: telefona yalnız `APP_URL`-dakı ünvana icazə verilir.
+
+Kompüterdə `http://localhost:3000` ünvanından daxil olun (IP ünvanı ilə giriş http-də işləmir), **QR çapı** bölməsində mağazanı seçib **QR kod yarat** düyməsini basın və telefonla skan edin (ekrandan da olar). Telefon açmasa, kompüterin firewall-unda 3000 portunu yoxlayın.
 
 Yalnız etibarlı şəbəkədə edin: server bu halda şəbəkəyə açıqdır, nümunə hesabların parolu isə repozitoriyadadır.
+
+## Müraciətin tam dövrünü yoxlamaq
+
+Kompüterdə (lokal hesablar `supabase/seed.sql`-in başındadır):
+
+1. Müraciət formasını açın: `http://localhost:3000/s/<qr_token>`. Açıq sifarişi olmayan soyuducuların linkləri:
+
+   ```bash
+   pnpm exec sh scripts/supabase.sh db query "select e.code, 'http://localhost:3000/s/' || e.qr_token as url from public.equipment e where e.deleted_at is null and not exists (select 1 from public.tickets t where t.equipment_id = e.id and t.status not in ('closed','cancelled') and t.deleted_at is null) order by e.code"
+   ```
+
+2. Dispetçer hesabı ilə `/dispatch`: sifarişi qəbul edin və texnik təyin edin.
+3. Texnik hesabı ilə (başqa brauzerdə və ya gizli pəncərədə) `/tech`: Yola çıxdım → Təmirə başladım → İşi bitirdim.
+4. Dispetçer sifarişi bağlayır.
+
+Telefondan **foto ilə** müraciət üçün fayl birbaşa Supabase-ə yüklənir, ona görə `APP_URL` ilə yanaşı `.env.local`-da `NEXT_PUBLIC_SUPABASE_URL=http://<kompüterin-IP-si>:54321` də yazılmalıdır (sonra yenidən `pnpm build`; 54321 portu da açıq olmalıdır). Yoxlamadan sonra `127.0.0.1`-ə qaytarın: `pnpm test:rbac` yalnız lokal ünvanla işləyir.
 
 ## Yoxlamalar
 
@@ -73,4 +91,5 @@ Yalnız etibarlı şəbəkədə edin: server bu halda şəbəkəyə açıqdır, 
 3. Vercel layihəsində `.env.example`-dakı dəyişənləri əlavə edin. `APP_URL` QR kodlara yazılan daimi domendir.
 4. `.env.local`-ı buludun açarları ilə doldurub `pnpm create-super-admin` işə salın.
 5. `owner_companies` cədvəlində "Sahib şirkət" adını həqiqi adla əvəz edin.
-6. Vercel Firewall-da **bütün `POST` sorğuları** üçün IP üzrə say limiti qoyun (yalnız `/login` yolu kifayət deyil: giriş əməliyyatını başqa ünvana da göndərmək olar). Giriş sorğuları Supabase-ə serverin IP-sindən gedir, ona görə Supabase-in IP limiti hamı üçün ortaqdır.
+6. Supabase panelində Storage-ın fayl ölçüsü limiti 50 MB-dan az olmamalıdır (`ticket-files` bağlı bucket-i miqrasiya yaradır).
+7. Vercel Firewall-da **bütün `POST` sorğuları** üçün IP üzrə say limiti qoyun (yalnız `/login` yolu kifayət deyil: giriş əməliyyatını başqa ünvana da göndərmək olar). Giriş sorğuları Supabase-ə serverin IP-sindən gedir, ona görə Supabase-in IP limiti hamı üçün ortaqdır.

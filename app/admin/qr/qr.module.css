@@ -20,6 +20,22 @@
   break-inside: avoid;
 }
 
+/* Buttons under a sticker, no wider than the sticker itself. */
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 90mm;
+  margin-top: 0.5rem;
+}
+
+.share p {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+
 .sticker {
   display: flex;
   flex-direction: column;

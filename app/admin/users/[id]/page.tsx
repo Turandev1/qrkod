@@ -39,79 +39,81 @@ export default async function EditUserPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <p>
+      <div className="page-head">
+        <h1>{full_name}</h1>
         <Link href="/admin/users">{az.common.back}</Link>
-      </p>
-      <h1>{full_name}</h1>
+      </div>
       <p>
         <span className="badge">{is_active ? azUsers.active : azUsers.inactive}</span>{" "}
         {!phoneLogin && `${azUsers.email}: ${email}`}
       </p>
 
-      <div className="card">
-        <h2>{azUsers.details}</h2>
-        <ActionForm action={updateUser.bind(null, id)} submitLabel={az.common.save}>
-          <label>
-            {azUsers.fullName}
-            <input name="full_name" defaultValue={full_name} autoComplete="off" required />
-          </label>
-          <label>
-            {phoneLogin ? azUsers.loginPhone : azUsers.contactPhone}
-            <input
-              name="phone"
-              type="tel"
-              defaultValue={phone ?? ""}
-              autoComplete="off"
-              required={phoneLogin}
-            />
-          </label>
-          <label>
-            {azUsers.role}
-            <select name="role_id" defaultValue={role_id}>
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </ActionForm>
-      </div>
+      <div className="card-grid">
+        <div className="card">
+          <h2>{azUsers.details}</h2>
+          <ActionForm action={updateUser.bind(null, id)} submitLabel={az.common.save}>
+            <label>
+              {azUsers.fullName}
+              <input name="full_name" defaultValue={full_name} autoComplete="off" required />
+            </label>
+            <label>
+              {phoneLogin ? azUsers.loginPhone : azUsers.contactPhone}
+              <input
+                name="phone"
+                type="tel"
+                defaultValue={phone ?? ""}
+                autoComplete="off"
+                required={phoneLogin}
+              />
+            </label>
+            <label>
+              {azUsers.role}
+              <select name="role_id" defaultValue={role_id}>
+                {roles.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </ActionForm>
+        </div>
 
-      <div className="card">
-        <h2>{azUsers.resetTitle}</h2>
-        <p className="muted">{azUsers.resetHint}</p>
-        <ActionForm
-          action={resetPassword.bind(null, id)}
-          submitLabel={azUsers.resetSubmit}
-          resetOnSuccess
-        >
-          <label>
-            {azUsers.newPassword}
-            <input
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              required
-            />
-            <span className="muted">{azUsers.passwordHint}</span>
-          </label>
-        </ActionForm>
-      </div>
+        <div className="card">
+          <h2>{azUsers.resetTitle}</h2>
+          <p className="muted">{azUsers.resetHint}</p>
+          <ActionForm
+            action={resetPassword.bind(null, id)}
+            submitLabel={azUsers.resetSubmit}
+            resetOnSuccess
+          >
+            <label>
+              {azUsers.newPassword}
+              <input
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+              />
+              <span className="muted">{azUsers.passwordHint}</span>
+            </label>
+          </ActionForm>
+        </div>
 
-      <div className="card">
-        <h2>{azUsers.status}</h2>
-        {/* The same form stays mounted when the state flips, so its message is not lost. */}
-        <ActionForm
-          action={(canDeactivate ? deactivateUser : reactivateUser).bind(null, id)}
-          submitLabel={canDeactivate ? azUsers.deactivate : azUsers.activate}
-          confirm={canDeactivate ? azUsers.deactivateConfirm : undefined}
-          buttonClassName={canDeactivate ? "danger" : undefined}
-        />
-        {partial && (
-          <ActionForm action={reactivateUser.bind(null, id)} submitLabel={azUsers.activate} />
-        )}
+        <div className="card">
+          <h2>{azUsers.status}</h2>
+          {/* The same form stays mounted when the state flips, so its message is not lost. */}
+          <ActionForm
+            action={(canDeactivate ? deactivateUser : reactivateUser).bind(null, id)}
+            submitLabel={canDeactivate ? azUsers.deactivate : azUsers.activate}
+            confirm={canDeactivate ? azUsers.deactivateConfirm : undefined}
+            buttonClassName={canDeactivate ? "danger" : undefined}
+          />
+          {partial && (
+            <ActionForm action={reactivateUser.bind(null, id)} submitLabel={azUsers.activate} />
+          )}
+        </div>
       </div>
     </>
   );

@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 import { describe, expect, test } from "vitest";
 import { pickFridges } from "@/lib/qr/select";
-import { qrSvg } from "@/lib/qr/svg";
+import { qrPng, qrSvg } from "@/lib/qr/svg";
 import { parseQrBase, stickerUrl } from "@/lib/qr/url";
 
 const token = "0123456789abcdef0123456789abcdef";
@@ -70,6 +70,12 @@ describe("qrSvg", () => {
 
   test("differs for different addresses", async () => {
     expect(await qrSvg(url)).not.toBe(await qrSvg(`${url.slice(0, -1)}0`));
+  });
+});
+
+describe("qrPng", () => {
+  test("is a PNG data URL", async () => {
+    expect(await qrPng(`https://servis.example.az/s/${token}`)).toMatch(/^data:image\/png;base64,/);
   });
 });
 

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { appUrl } from "@/lib/env";
 import { az } from "@/lib/i18n/az";
 import { azQr } from "@/lib/i18n/az-qr";
 import { pickFridges, queryList, type QueryValue } from "@/lib/qr/select";
-import { qrSvg } from "@/lib/qr/svg";
+import { qrPng, qrSvg } from "@/lib/qr/svg";
 import { parseQrBase, stickerUrl } from "@/lib/qr/url";
 import { selectAll } from "@/lib/supabase/select-all";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "./print-button";
 import styles from "./qr.module.css";
+import { ShareButtons } from "./share-buttons";
 
 export const metadata: Metadata = { title: az.nav.qr };
 
@@ -51,11 +51,13 @@ export default async function QrPage({
   const stores = [...new Map(fridges.map((f) => [f.customer_id, f.customers.name]))].sort(
     ([, a], [, b]) => a.localeCompare(b, "az"),
   );
+  // Nothing is generated until a store is chosen (or a fridge is linked to directly).
+  const asked = store !== "" || selected.length > 0;
   const stickers = await Promise.all(
-    pickFridges(fridges, customer, equipment).map(async (fridge) => ({
-      ...fridge,
-      svg: await qrSvg(stickerUrl(target.base, fridge.qr_token)),
-    })),
+    (asked ? pickFridges(fridges, customer, equipment) : []).map(async (fridge) => {
+      const url = stickerUrl(target.base, fridge.qr_token);
+      return { ...fridge, url, svg: await qrSvg(url), png: await qrPng(url) };
+    }),
   );
   // Remounts the forms on in-app navigation, which would otherwise keep their old values.
   const formKey = JSON.stringify([customer, equipment]);
@@ -73,21 +75,18 @@ export default async function QrPage({
       </p>
 
       <form className="toolbar no-print" key={`store ${formKey}`}>
-        <select name="customer" aria-label={azQr.store} defaultValue={store}>
-          <option value="">{azQr.allStores}</option>
+        <select name="customer" aria-label={azQr.store} defaultValue={store} required>
+          <option value="">{azQr.chooseStore}</option>
           {stores.map(([id, name]) => (
             <option key={id} value={id}>
               {name}
             </option>
           ))}
         </select>
-        <button type="submit" className="secondary">
-          {azQr.show}
-        </button>
-        {(store || selected.length > 0) && <Link href="/admin/qr">{azQr.showAll}</Link>}
+        <button type="submit">{azQr.generate}</button>
       </form>
 
-      {stickers.length === 0 ? (
+      {!asked ? null : stickers.length === 0 ? (
         <p className="no-print">{az.common.empty}</p>
       ) : (
         <form key={`stickers ${formKey}`}>
@@ -127,6 +126,7 @@ export default async function QrPage({
                   {s.model && <p className={styles.detail}>{s.model}</p>}
                   <p className={styles.detail}>{s.customers.name}</p>
                 </div>
+                <ShareButtons code={s.code} store={s.customers.name} url={s.url} png={s.png} />
               </div>
             ))}
           </div>

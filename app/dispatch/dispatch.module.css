@@ -1,0 +1,33 @@
+.search {
+  flex: 1 1 18rem;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* An open ticket whose technician can no longer work on it. */
+.stranded {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Text typed by people keeps its line breaks. */
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -123,10 +123,14 @@ export default async function EquipmentPage({
                   <td>
                     <div className="row-actions">
                       {!archived && can.has("equipment.print_qr") && (
-                        <Link href={`/admin/qr?equipment=${e.id}`}>{azDirectory.printQr}</Link>
+                        <Link className="button secondary small" href={`/admin/qr?equipment=${e.id}`}>
+                          {azDirectory.printQr}
+                        </Link>
                       )}
                       {!archived && can.has("equipment.edit") && (
-                        <Link href={`/admin/equipment/${e.id}`}>{az.common.edit}</Link>
+                        <Link className="button secondary small" href={`/admin/equipment/${e.id}`}>
+                          {az.common.edit}
+                        </Link>
                       )}
                       {can.has("equipment.delete") && (
                         <ActionForm
@@ -134,7 +138,7 @@ export default async function EquipmentPage({
                           action={(archived ? restoreEquipment : archiveEquipment).bind(null, e.id)}
                           submitLabel={archived ? az.common.restore : az.common.archive}
                           confirm={archived ? undefined : text.archiveConfirm}
-                          buttonClassName="secondary"
+                          buttonClassName={archived ? "secondary small" : "danger small"}
                         />
                       )}
                     </div>

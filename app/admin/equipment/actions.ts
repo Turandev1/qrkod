@@ -99,6 +99,8 @@ export async function archiveEquipment(id: string): Promise<FormState> {
     .eq("id", id)
     .is("deleted_at", null)
     .select("id");
+  // restrict_violation: the fridge has an open ticket.
+  if (error?.code === "23001") return { error: text.hasOpenTicket };
   if (error || !changed.length) return failed(error);
 
   revalidatePath(LIST);

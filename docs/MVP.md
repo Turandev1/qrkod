@@ -72,6 +72,9 @@ cancelled: bağlanmamış sifariş ləğv edilə bilər
 | Təsdiq gözləyir → Bağlandı | `tickets.close` |
 | Ləğv edildi | `tickets.cancel` (səbəb məcburidir) |
 
+- Dispetçer texniki dəyişə bilər (Təyin edildi, Yolda, Təmirdə, Hissə gözləyir). Sifariş yenidən "Texnik təyin edildi" olur. Texnik deaktiv ediləndə sifarişləri avtomatik dəyişmir, dispetçer yenidən təyin edir.
+- Açıq sifarişi olan soyuducu arxivə göndərilmir. Başqa mağazaya köçürmək olar: sifariş açıldığı andakı mağazanı saxlayır.
+
 Keçid qaydaları bir yerdə (serverdə) yazılır. Hər dəyişiklik `ticket_events` cədvəlinə düşür.
 
 ## 5. Baza

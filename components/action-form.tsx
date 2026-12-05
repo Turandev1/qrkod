@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import type { FormState } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
@@ -26,7 +27,16 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   children?: React.ReactNode;
 }) {
-  const [state, dispatch, pending] = useActionState<FormState, FormData>(action, {});
+  const [state, dispatch, pending] = useActionState<FormState, FormData>(async (previous, data) => {
+    try {
+      return await action(previous, data);
+    } catch (error) {
+      unstable_rethrow(error); // redirect() and notFound() from the action
+      // A lost connection: without this the error page replaces what was typed.
+      console.error("Could not send the form:", error);
+      return { error: az.common.failed };
+    }
+  }, {});
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -38,6 +48,7 @@ export function ActionForm({
       ref={form}
       className={className}
       action={dispatch}
+      aria-busy={pending}
       onSubmit={(event) => {
         event.preventDefault();
         if (confirm && !window.confirm(confirm)) return;
@@ -56,9 +67,12 @@ export function ActionForm({
           {state.ok}
         </p>
       )}
-      <button type="submit" className={buttonClassName} disabled={pending}>
-        {pending ? az.common.pending : submitLabel}
-      </button>
+      <div className="form-actions">
+        <button type="submit" className={buttonClassName} disabled={pending}>
+          {pending && <span className="spinner" aria-hidden="true" />}
+          {pending ? az.common.pending : submitLabel}
+        </button>
+      </div>
     </form>
   );
 }

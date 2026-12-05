@@ -29,6 +29,7 @@ export const az = {
     edit: "Redaktə et",
     back: "Geri",
     search: "Axtar",
+    clear: "Təmizlə",
     archive: "Arxivə göndər",
     restore: "Arxivdən qaytar",
     archived: "Arxivdə",
@@ -48,13 +49,13 @@ export const az = {
     qr: "QR çapı",
     dispatch: "Dispetçer",
     reports: "Hesabatlar",
+    menu: "Menyu",
   },
   publicPage: {
     title: "Servis müraciəti",
     equipment: "Soyuducu",
     model: "Model",
     store: "Mağaza",
-    comingSoon: "Müraciət forması tezliklə burada olacaq.",
   },
   sections: {
     admin: "Admin paneli",

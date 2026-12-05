@@ -9,6 +9,7 @@ import { functionTests } from "./suites/functions";
 import { managementTests } from "./suites/management";
 import { readTests } from "./suites/reads";
 import { openTicketTests } from "./suites/tickets";
+import { workflowTests } from "./suites/workflow";
 import { writeTests } from "./suites/writes";
 
 describe("local-only guard", () => {
@@ -43,5 +44,6 @@ describe("rbac", () => {
   writeTests(get);
   accessTests(get);
   openTicketTests(get);
+  workflowTests(get);
   managementTests(get);
 });

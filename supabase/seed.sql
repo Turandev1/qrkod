@@ -68,25 +68,14 @@ from (values
 cross join public.owner_companies o
 order by v.position;
 
--- Oldest first, so ticket numbers follow time (1001 ... 1007).
---   id ..01 closed (tech 2), ..02 cancelled, ..03 closed (tech 1), ..04 in_repair (tech 2),
---   ..05 assigned (tech 1), ..06 accepted (unassigned), ..07 new (unassigned)
+-- Oldest first, so ticket numbers follow time (1001 ... 1003).
+--   id ..03 closed (tech 1), ..04 in_repair (tech 2), ..06 accepted (unassigned)
+-- The Frigorex fridges have no tickets, so a request can be sent for them right away.
 insert into public.tickets (
   id, equipment_id, customer_id, fault_type, description, contact_phone, status,
   technician_id, work_done, created_at, accepted_at, assigned_at, completed_at,
   closed_at, cancelled_at, updated_at
 ) values
-  ('b0000000-0000-4000-8000-000000000001', 'e0000000-0000-4000-8000-000000000001',
-   'c0000000-0000-4000-8000-000000000001', 'not_cooling', 'Soyuducu isti qalır', '+994501110001', 'closed',
-   'a0000000-0000-4000-8000-000000000005', 'Freon dolduruldu',
-   now() - interval '10 days', now() - interval '10 days' + interval '15 minutes',
-   now() - interval '10 days' + interval '30 minutes', now() - interval '10 days' + interval '4 hours',
-   now() - interval '10 days' + interval '5 hours', null, now() - interval '10 days' + interval '5 hours'),
-  ('b0000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000002',
-   'c0000000-0000-4000-8000-000000000001', 'other', null, '+994501110001', 'cancelled',
-   null, null,
-   now() - interval '7 days', null, null, null,
-   null, now() - interval '7 days' + interval '20 minutes', now() - interval '7 days' + interval '20 minutes'),
   ('b0000000-0000-4000-8000-000000000003', 'e0000000-0000-4000-8000-000000000005',
    'c0000000-0000-4000-8000-000000000003', 'door', 'Qapı tam bağlanmır', '+994501110003', 'closed',
    'a0000000-0000-4000-8000-000000000004', 'Qapı rezini dəyişdirildi',
@@ -98,26 +87,18 @@ insert into public.tickets (
    'a0000000-0000-4000-8000-000000000005', null,
    now() - interval '1 day', now() - interval '23 hours', now() - interval '22 hours', null,
    null, null, now() - interval '2 hours'),
-  ('b0000000-0000-4000-8000-000000000005', 'e0000000-0000-4000-8000-000000000002',
-   'c0000000-0000-4000-8000-000000000001', 'leaking', 'Altından su axır', '+994501110001', 'assigned',
-   'a0000000-0000-4000-8000-000000000004', null,
-   now() - interval '5 hours', now() - interval '4 hours', now() - interval '3 hours', null,
-   null, null, now() - interval '3 hours'),
   ('b0000000-0000-4000-8000-000000000006', 'e0000000-0000-4000-8000-000000000004',
    'c0000000-0000-4000-8000-000000000002', 'lighting', 'İşıq yanmır', '+994501110002', 'accepted',
    null, null,
    now() - interval '2 hours', now() - interval '1 hour', null, null,
-   null, null, now() - interval '1 hour'),
-  ('b0000000-0000-4000-8000-000000000007', 'e0000000-0000-4000-8000-000000000001',
-   'c0000000-0000-4000-8000-000000000001', 'not_cooling', 'Yenə soyutmur', '+994501110001', 'new',
-   null, null,
-   now() - interval '20 minutes', null, null, null,
-   null, null, now() - interval '20 minutes');
+   null, null, now() - interval '1 hour');
 
 -- History derived from the ticket timestamps. Actor is null for the public request.
-insert into public.ticket_events (ticket_id, event, old_status, new_status, actor_id, note, created_at)
+insert into public.ticket_events (
+  ticket_id, event, old_status, new_status, actor_id, technician_id, note, created_at
+)
 select t.id, e.event, e.old_status::public.ticket_status, e.new_status::public.ticket_status,
-  e.actor_id, e.note, e.at
+  e.actor_id, case when e.event = 'ticket.assigned' then t.technician_id end, e.note, e.at
 from public.tickets t
 cross join lateral (
   select 'a0000000-0000-4000-8000-000000000003'::uuid as dispatcher
@@ -138,10 +119,4 @@ where e.at is not null;
 
 -- Database rows only: there are no files behind these paths yet.
 insert into public.attachments (ticket_id, path, kind) values
-  ('b0000000-0000-4000-8000-000000000005', 'tickets/b0000000-0000-4000-8000-000000000005/photo-1.jpg', 'photo'),
   ('b0000000-0000-4000-8000-000000000004', 'tickets/b0000000-0000-4000-8000-000000000004/video-1.mp4', 'video');
-
-insert into public.outbox (event, channel, payload)
-select 'ticket.created', 'telegram', jsonb_build_object('ticket_id', id, 'number', number)
-from public.tickets
-where id = 'b0000000-0000-4000-8000-000000000007';

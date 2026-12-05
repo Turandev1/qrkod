@@ -145,6 +145,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "created_at": string,"id": number,"key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"key": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"key"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"role_permissions": {
                   Row: {
                     "permission_key": string,"role_id": string
@@ -187,19 +201,25 @@ isOneToOne: false
                   ]
                 },"ticket_events": {
                   Row: {
-                    "actor_id": string | null,"created_at": string,"event": string,"id": string,"new_status": Database["public"]['Enums']["ticket_status"] | null,"note": string | null,"old_status": Database["public"]['Enums']["ticket_status"] | null,"ticket_id": string
+                    "actor_id": string | null,"created_at": string,"event": string,"id": string,"new_status": Database["public"]['Enums']["ticket_status"] | null,"note": string | null,"old_status": Database["public"]['Enums']["ticket_status"] | null,"technician_id": string | null,"ticket_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_id"?: string | null,"created_at"?: string,"event": string,"id"?: string,"new_status"?: Database["public"]['Enums']["ticket_status"] | null,"note"?: string | null,"old_status"?: Database["public"]['Enums']["ticket_status"] | null,"ticket_id": string
+                    "actor_id"?: string | null,"created_at"?: string,"event": string,"id"?: string,"new_status"?: Database["public"]['Enums']["ticket_status"] | null,"note"?: string | null,"old_status"?: Database["public"]['Enums']["ticket_status"] | null,"technician_id"?: string | null,"ticket_id": string
                   }
                   Update: {
-                    "actor_id"?: string | null,"created_at"?: string,"event"?: string,"id"?: string,"new_status"?: Database["public"]['Enums']["ticket_status"] | null,"note"?: string | null,"old_status"?: Database["public"]['Enums']["ticket_status"] | null,"ticket_id"?: string
+                    "actor_id"?: string | null,"created_at"?: string,"event"?: string,"id"?: string,"new_status"?: Database["public"]['Enums']["ticket_status"] | null,"note"?: string | null,"old_status"?: Database["public"]['Enums']["ticket_status"] | null,"technician_id"?: string | null,"ticket_id"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "ticket_events_actor_id_fkey"
       columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_events_technician_id_fkey"
+      columns: ["technician_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -275,11 +295,22 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "can_manage_role":
+            "assignable_technicians":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "full_name": string,"id": string,"phone": string
+            }[]
+                           },
+"can_manage_role":
 { Args: { "target_role_id": string }; Returns: boolean
                            },
 "can_manage_user":
 { Args: { "target_id": string }; Returns: boolean
+                           },
+"change_ticket":
+{ Args: { "p_actor_id": string,"p_event": string,"p_expected_status": Database["public"]['Enums']["ticket_status"],"p_expected_technician"?: string,"p_new_status"?: Database["public"]['Enums']["ticket_status"],"p_note"?: string,"p_technician_id"?: string,"p_ticket_id": string,"p_work_done"?: string }; Returns: boolean
+                           },
+"create_ticket":
+{ Args: { "p_contact_phone": string,"p_description"?: string,"p_external_ref"?: string,"p_fault_type": Database["public"]['Enums']["fault_type"],"p_files"?: Json,"p_id": string,"p_qr_token": string,"p_source"?: string }; Returns: number
                            },
 "has_permission":
 { Args: { "perm": string }; Returns: boolean
@@ -295,6 +326,9 @@ isOneToOne: false
                            },
 "revoke_sessions":
 { Args: { "target_id": string }; Returns: undefined
+                           },
+"take_rate_limit":
+{ Args: { "limit_key": string,"max_hits": number,"window_seconds": number }; Returns: boolean
                            }
           }
           Enums: {
