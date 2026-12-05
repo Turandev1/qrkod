@@ -1,4 +1,4 @@
-// Text of the dispatcher panel. Statuses, faults and actions are in az-tickets.ts.
+// Text of the dispatcher panel. Statuses, faults and actions are in tickets.ts.
 export const azDispatch = {
   search: "№, mağaza, soyuducu kodu və ya telefon",
   openTickets: "Açıq sifarişlər",

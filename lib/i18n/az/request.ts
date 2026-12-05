@@ -2,8 +2,8 @@
 import type { RequestError } from "@/lib/tickets/create";
 import type { FileProblem } from "@/lib/uploads/prepare";
 import { MAX_FILES, MAX_VIDEO_BYTES } from "@/lib/tickets/file-rules";
-import { az } from "./az";
-import { azTickets } from "./az-tickets";
+import { az } from "./index";
+import { azTickets } from "./tickets";
 
 const videoMb = MAX_VIDEO_BYTES / 1024 / 1024;
 

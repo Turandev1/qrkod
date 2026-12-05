@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
-import { azTech } from "@/lib/i18n/az-tech";
-import { azTickets, formatDateTime } from "@/lib/i18n/az-tickets";
+import { azTech } from "@/lib/i18n/az/tech";
+import { azTickets, formatDateTime } from "@/lib/i18n/az/tickets";
 import { createClient } from "@/lib/supabase/server";
 import { OPEN_STATUSES } from "@/lib/tickets/status";
 import styles from "./tech.module.css";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { az } from "@/lib/i18n/az";
-import { azRequest } from "@/lib/i18n/az-request";
+import { azRequest } from "@/lib/i18n/az/request";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MAX_TEXT } from "@/lib/tickets/perform";
 import { OPEN_STATUSES } from "@/lib/tickets/status";

@@ -1,5 +1,5 @@
 import { az } from "@/lib/i18n/az";
-import { azDirectory } from "@/lib/i18n/az-directory";
+import { azDirectory } from "@/lib/i18n/az/directory";
 
 const text = azDirectory.customers;
 

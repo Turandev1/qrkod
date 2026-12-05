@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
-import { azDispatch } from "@/lib/i18n/az-dispatch";
-import { azTickets, formatDateTime } from "@/lib/i18n/az-tickets";
+import { azDispatch } from "@/lib/i18n/az/dispatch";
+import { azTickets, formatDateTime } from "@/lib/i18n/az/tickets";
 import { selectAll } from "@/lib/supabase/select-all";
 import { createClient } from "@/lib/supabase/server";
 import { OPEN_STATUSES, TICKET_STATUSES } from "@/lib/tickets/status";

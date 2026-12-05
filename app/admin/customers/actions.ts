@@ -6,7 +6,7 @@ import { normalizePhone } from "@/lib/auth/identifier";
 import { requirePermission } from "@/lib/auth/session";
 import { field, isUuid, type FormState } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
-import { azDirectory } from "@/lib/i18n/az-directory";
+import { azDirectory } from "@/lib/i18n/az/directory";
 import { createClient } from "@/lib/supabase/server";
 
 const LIST = "/admin/customers";

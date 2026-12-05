@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { requirePermission } from "@/lib/auth/session";
 import { isUuid } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
-import { azUsers } from "@/lib/i18n/az-users";
+import { azUsers } from "@/lib/i18n/az/users";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { assignableRoles, isBanned, isPhoneLogin } from "../account";

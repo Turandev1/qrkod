@@ -1,6 +1,6 @@
 "use client";
 
-import { azQr } from "@/lib/i18n/az-qr";
+import { azQr } from "@/lib/i18n/az/qr";
 
 export function PrintButton() {
   return (

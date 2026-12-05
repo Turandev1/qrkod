@@ -1,5 +1,5 @@
-import { azDispatch } from "@/lib/i18n/az-dispatch";
-import { azTickets } from "@/lib/i18n/az-tickets";
+import { azDispatch } from "@/lib/i18n/az/dispatch";
+import { azTickets } from "@/lib/i18n/az/tickets";
 import type { TicketStatus } from "@/lib/tickets/status";
 
 /** What happened, in words. An event from elsewhere keeps its name. */

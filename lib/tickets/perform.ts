@@ -2,7 +2,7 @@ import "server-only";
 import type { CurrentUser } from "@/lib/auth/types";
 import { isUuid, type FormState } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
-import { azTickets } from "@/lib/i18n/az-tickets";
+import { azTickets } from "@/lib/i18n/az/tickets";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   canPerform,

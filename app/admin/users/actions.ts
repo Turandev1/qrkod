@@ -9,7 +9,7 @@ import { loginEmail, normalizePhone } from "@/lib/auth/identifier";
 import { requirePermission } from "@/lib/auth/session";
 import { field, isUuid, type FormState } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
-import { azUsers } from "@/lib/i18n/az-users";
+import { azUsers } from "@/lib/i18n/az/users";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isPhoneLogin, needsPhone } from "./account";

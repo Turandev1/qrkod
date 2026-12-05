@@ -5,7 +5,7 @@ import { ADMIN_SECTIONS } from "@/lib/navigation";
 import { signOut } from "@/lib/auth/actions";
 import { requireUser } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
-import { azTech } from "@/lib/i18n/az-tech";
+import { azTech } from "@/lib/i18n/az/tech";
 
 // Only the frame of a signed-in area. Every page and action inside checks its own permission.
 export async function PanelShell({ children }: { children: React.ReactNode }) {

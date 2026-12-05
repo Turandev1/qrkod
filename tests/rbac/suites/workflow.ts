@@ -3,7 +3,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import type { CurrentUser } from "@/lib/auth/types";
-import { azTickets } from "@/lib/i18n/az-tickets";
+import { azTickets } from "@/lib/i18n/az/tickets";
 import { ROLE_PERMISSIONS, type RoleKey } from "@/lib/rbac/permissions";
 import { createTicket } from "@/lib/tickets/create";
 import { TICKET_BUCKET } from "@/lib/tickets/file-rules";

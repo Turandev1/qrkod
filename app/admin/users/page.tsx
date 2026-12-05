@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
-import { azUsers } from "@/lib/i18n/az-users";
+import { azUsers } from "@/lib/i18n/az/users";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { selectAll } from "@/lib/supabase/select-all";
 import { createClient } from "@/lib/supabase/server";

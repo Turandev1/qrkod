@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { azQr } from "@/lib/i18n/az-qr";
+import { azQr } from "@/lib/i18n/az/qr";
 import styles from "./qr.module.css";
 
 /** Copying and sharing one QR code. Browsers allow both only on https or localhost. */

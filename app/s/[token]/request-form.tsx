@@ -7,8 +7,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { azRequest as text } from "@/lib/i18n/az-request";
-import { azTickets } from "@/lib/i18n/az-tickets";
+import { azRequest as text } from "@/lib/i18n/az/request";
+import { azTickets } from "@/lib/i18n/az/tickets";
 import type { RequestError, Upload } from "@/lib/tickets/create";
 import { FILE_TYPES, MAX_FILES } from "@/lib/tickets/file-rules";
 import { FAULT_TYPES } from "@/lib/tickets/status";

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
-import { azUsers } from "@/lib/i18n/az-users";
+import { azUsers } from "@/lib/i18n/az/users";
 import { createClient } from "@/lib/supabase/server";
 import { assignableRoles } from "../account";
 import { createUser } from "../actions";

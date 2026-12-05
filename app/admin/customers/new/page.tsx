@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
-import { azDirectory } from "@/lib/i18n/az-directory";
+import { azDirectory } from "@/lib/i18n/az/directory";
 import { createCustomer } from "../actions";
 import { CustomerFields } from "../customer-fields";
 

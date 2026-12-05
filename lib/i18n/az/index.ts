@@ -1,5 +1,5 @@
 // User-facing text (Russian is added in the full version). Shared text is here; each
-// admin section has its own az-<section>.ts next to this file.
+// section has its own file next to this one.
 export const az = {
   appName: "QR Servis",
   home: {

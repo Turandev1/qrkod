@@ -11,7 +11,7 @@ import {
 } from "@/app/admin/users/actions";
 import NewUserPage from "@/app/admin/users/new/page";
 import UsersPage from "@/app/admin/users/page";
-import { azUsers } from "@/lib/i18n/az-users";
+import { azUsers } from "@/lib/i18n/az/users";
 import { az } from "@/lib/i18n/az";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";

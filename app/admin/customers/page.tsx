@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
-import { azDirectory } from "@/lib/i18n/az-directory";
+import { azDirectory } from "@/lib/i18n/az/directory";
 import { matches } from "@/lib/search";
 import { selectAll } from "@/lib/supabase/select-all";
 import { createClient } from "@/lib/supabase/server";

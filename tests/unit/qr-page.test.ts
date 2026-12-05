@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import QrPage from "@/app/admin/qr/page";
-import { azQr } from "@/lib/i18n/az-qr";
+import { azQr } from "@/lib/i18n/az/qr";
 import { selectAll } from "@/lib/supabase/select-all";
 
 vi.mock("@/lib/auth/session", () => ({ requirePermission: vi.fn() }));

@@ -2,8 +2,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import PublicEquipmentPage from "@/app/s/[token]/page";
-import { azRequest } from "@/lib/i18n/az-request";
-import { azTickets } from "@/lib/i18n/az-tickets";
+import { azRequest } from "@/lib/i18n/az/request";
+import { azTickets } from "@/lib/i18n/az/tickets";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));

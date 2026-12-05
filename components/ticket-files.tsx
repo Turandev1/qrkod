@@ -1,4 +1,4 @@
-import { azTickets } from "@/lib/i18n/az-tickets";
+import { azTickets } from "@/lib/i18n/az/tickets";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { TICKET_BUCKET } from "@/lib/tickets/file-rules";

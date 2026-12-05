@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requirePermission } from "@/lib/auth/session";
 import { appUrl } from "@/lib/env";
 import { az } from "@/lib/i18n/az";
-import { azQr } from "@/lib/i18n/az-qr";
+import { azQr } from "@/lib/i18n/az/qr";
 import { pickFridges, queryList, type QueryValue } from "@/lib/qr/select";
 import { qrPng, qrSvg } from "@/lib/qr/svg";
 import { parseQrBase, stickerUrl } from "@/lib/qr/url";

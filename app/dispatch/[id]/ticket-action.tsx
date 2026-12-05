@@ -1,6 +1,6 @@
 import { ActionForm } from "@/components/action-form";
-import { azDispatch } from "@/lib/i18n/az-dispatch";
-import { azTickets } from "@/lib/i18n/az-tickets";
+import { azDispatch } from "@/lib/i18n/az/dispatch";
+import { azTickets } from "@/lib/i18n/az/tickets";
 import { ticketAction } from "@/lib/tickets/actions";
 import { MAX_TEXT } from "@/lib/tickets/perform";
 import { TICKET_ACTIONS, type TicketAction, type TicketState } from "@/lib/tickets/status";

@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { requirePermission } from "@/lib/auth/session";
 import { isUuid } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
-import { azDirectory } from "@/lib/i18n/az-directory";
+import { azDirectory } from "@/lib/i18n/az/directory";
 import { createClient } from "@/lib/supabase/server";
 import { updateEquipment } from "../actions";
 import { EquipmentFields } from "../equipment-fields";
