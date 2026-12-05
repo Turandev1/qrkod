@@ -32,7 +32,7 @@ export async function ticketAction(
   // Not after a refusal: a re-render would replace the form together with its message,
   // which already asks to reload.
   if (result.ok) {
-    revalidatePath("/dispatch", "layout");
+    revalidatePath("/admin/requests", "layout");
     revalidatePath("/tech", "layout");
   }
   return result;

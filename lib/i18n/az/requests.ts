@@ -1,5 +1,5 @@
 // Text of the dispatcher panel. Statuses, faults and actions are in tickets.ts.
-export const azDispatch = {
+export const azRequests = {
   search: "№, mağaza, soyuducu kodu və ya telefon",
   openTickets: "Açıq sifarişlər",
   allStatuses: "Bütün statuslar",

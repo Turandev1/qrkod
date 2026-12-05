@@ -1,4 +1,4 @@
-import { azDispatch } from "@/lib/i18n/az/dispatch";
+import { azRequests } from "@/lib/i18n/az/requests";
 import { azTickets } from "@/lib/i18n/az/tickets";
 import type { TicketStatus } from "@/lib/tickets/status";
 
@@ -15,6 +15,6 @@ export function describeEvent({
   if (event === "ticket.status_changed" && old_status && new_status) {
     return `${azTickets.statuses[old_status]} → ${azTickets.statuses[new_status]}`;
   }
-  const names: Record<string, string> = azDispatch.events;
+  const names: Record<string, string> = azRequests.events;
   return Object.hasOwn(names, event) ? names[event] : event;
 }

@@ -1,5 +1,5 @@
 import { ActionForm } from "@/components/action-form";
-import { azDispatch } from "@/lib/i18n/az/dispatch";
+import { azRequests } from "@/lib/i18n/az/requests";
 import { azTickets } from "@/lib/i18n/az/tickets";
 import { ticketAction } from "@/lib/tickets/actions";
 import { MAX_TEXT } from "@/lib/tickets/perform";
@@ -29,7 +29,7 @@ export function TicketActionForm({
   const others = technicians.filter((t) => t.id !== seen.technicianId);
 
   if (requires === "technician" && others.length === 0) {
-    return <p className="muted">{azDispatch.noOtherTechnician}</p>;
+    return <p className="muted">{azRequests.noOtherTechnician}</p>;
   }
 
   return (
@@ -38,10 +38,10 @@ export function TicketActionForm({
       action={ticketAction.bind(null, ticketId, action, seen)}
       submitLabel={
         action === "assign" && seen.technicianId
-          ? azDispatch.changeTechnician
+          ? azRequests.changeTechnician
           : azTickets.actions[action]
       }
-      confirm={action === "cancel" ? azDispatch.cancelConfirm : undefined}
+      confirm={action === "cancel" ? azRequests.cancelConfirm : undefined}
       buttonClassName={action === "cancel" ? "danger" : undefined}
       resetOnSuccess={action === "note"}
     >
@@ -50,7 +50,7 @@ export function TicketActionForm({
           {azTickets.technician}
           <select name="technician_id" required defaultValue="">
             <option value="" disabled>
-              {azDispatch.chooseTechnician}
+              {azRequests.chooseTechnician}
             </option>
             {others.map((t) => (
               <option key={t.id} value={t.id}>

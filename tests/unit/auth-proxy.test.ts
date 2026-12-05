@@ -5,7 +5,7 @@ import { config } from "@/proxy";
 const runsOn = (url: string) => unstable_doesMiddlewareMatch({ config, nextConfig: {}, url });
 
 describe("proxy matcher", () => {
-  test.each(["/", "/login", "/admin", "/admin/users", "/dispatch", "/tech", "/reports", "/settings"])(
+  test.each(["/", "/login", "/admin", "/admin/users", "/admin/requests", "/tech", "/reports", "/settings"])(
     "runs on %s",
     (url) => expect(runsOn(url)).toBe(true),
   );

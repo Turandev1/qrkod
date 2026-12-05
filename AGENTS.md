@@ -27,8 +27,8 @@ Bu bölmə yeni kod üçün qaydadır. Struktur və ya qayda dəyişəndə bu fa
 ```
 app/                 səhifələr və yalnız həmin səhifəyə aid kod
   (auth)/login/
-  admin/{users,customers,equipment,qr}/
-  dispatch/  tech/  reports/
+  admin/{requests,users,customers,equipment,qr}/
+  tech/  reports/
   s/[token]/         QR ilə açılan, girişsiz müraciət səhifəsi
 components/          bir neçə bölmənin işlətdiyi UI
 lib/                 ortaq məntiq

@@ -7,6 +7,6 @@ export const ADMIN_SECTIONS: readonly { href: string; label: string; permission:
   { href: "/admin/customers", label: az.nav.customers, permission: "customers.view" },
   { href: "/admin/equipment", label: az.nav.equipment, permission: "equipment.view" },
   { href: "/admin/qr", label: az.nav.qr, permission: "equipment.print_qr" },
-  { href: "/dispatch", label: az.nav.dispatch, permission: "tickets.view" },
+  { href: "/admin/requests", label: az.nav.dispatch, permission: "tickets.view" },
   { href: "/reports", label: az.nav.reports, permission: "reports.view" },
 ];

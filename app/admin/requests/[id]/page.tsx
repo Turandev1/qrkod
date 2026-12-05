@@ -4,18 +4,18 @@ import { TicketFiles } from "@/components/ticket-files";
 import { requirePermission } from "@/lib/auth/session";
 import { isUuid } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
-import { azDispatch } from "@/lib/i18n/az/dispatch";
+import { azRequests } from "@/lib/i18n/az/requests";
 import { azTickets, formatDateTime } from "@/lib/i18n/az/tickets";
 import { selectAll } from "@/lib/supabase/select-all";
 import { createClient } from "@/lib/supabase/server";
 import { availableActions } from "@/lib/tickets/status";
 import { listAssignableTechnicians } from "@/lib/tickets/technicians";
-import styles from "../dispatch.module.css";
+import styles from "../requests.module.css";
 import { needsReassign } from "../filters";
 import { describeEvent } from "./history";
 import { TicketActionForm } from "./ticket-action";
 
-const text = azDispatch;
+const text = azRequests;
 
 export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePermission("tickets.view");
@@ -67,7 +67,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
           {text.ticket} {azTickets.number}
           {ticket.number} <span className="badge">{azTickets.statuses[ticket.status]}</span>
         </h1>
-        <Link href="/dispatch">{az.common.back}</Link>
+        <Link href="/admin/requests">{az.common.back}</Link>
       </div>
 
       {needsReassign(ticket, technicians) && (

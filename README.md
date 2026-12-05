@@ -61,7 +61,7 @@ Kompüterdə (lokal hesablar `supabase/seed.sql`-in başındadır):
    pnpm exec sh scripts/supabase.sh db query "select e.code, 'http://localhost:3000/s/' || e.qr_token as url from public.equipment e where e.deleted_at is null and not exists (select 1 from public.tickets t where t.equipment_id = e.id and t.status not in ('closed','cancelled') and t.deleted_at is null) order by e.code"
    ```
 
-2. Dispetçer hesabı ilə `/dispatch`: sifarişi qəbul edin və texnik təyin edin.
+2. Dispetçer hesabı ilə `/admin/requests`: sifarişi qəbul edin və texnik təyin edin.
 3. Texnik hesabı ilə (başqa brauzerdə və ya gizli pəncərədə) `/tech`: Yola çıxdım → Təmirə başladım → İşi bitirdim.
 4. Dispetçer sifarişi bağlayır.
 
