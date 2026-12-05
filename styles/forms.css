@@ -1,0 +1,94 @@
+/* ------------------------------------------------------------
+   4. Forms
+   ------------------------------------------------------------ */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form label,
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Shared input styling — kept as bare element selectors so the
+   existing markup needs no changes. */
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  overflow-wrap: anywhere;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 7rem;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--text-muted);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-focus);
+}
+
+/* File input: keep native control, but align its height */
+input[type="file"] {
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+/* Radio / checkbox: comfortable hit area, accent color */
+input[type="radio"],
+input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+label:has(> input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+small.muted,
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 400;
+  opacity: 1; /* override old .muted { opacity: 0.7 } so helper text stays readable */
+}
+p.muted { margin: 0; }

@@ -1,0 +1,39 @@
+/* ------------------------------------------------------------
+   16. Print
+   ------------------------------------------------------------ */
+@media print {
+  .sidebar,
+  .toolbar,
+  .row-actions,
+  .no-print {
+    display: none !important;
+  }
+
+  .shell {
+    display: block;
+    min-height: 0;
+  }
+
+  .content {
+    max-width: none;
+    padding: 0;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .card,
+  .table-wrap,
+  dl {
+    box-shadow: none;
+    border-color: #cbd5e1;
+  }
+
+  .badge { border-color: #94a3b8; }
+
+  a[href]::after {
+    content: "";
+  }
+}

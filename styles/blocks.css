@@ -1,0 +1,183 @@
+/* ------------------------------------------------------------
+   11. Cards
+   ------------------------------------------------------------ */
+.card {
+  max-width: 28rem;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.0625rem;
+}
+
+.card > :last-child { margin-bottom: 0; }
+
+/* Several cards side by side. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.card-grid > .card {
+  max-width: none;
+  margin: 0;
+}
+
+/* A card that is a link to a section. */
+a.tile {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+a.tile:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Centred card layout (error page, placeholders, empty states). */
+.card-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+.card-center h1,
+.card-center h2 { margin: 0; }
+.card-center > form,
+.card-center > button,
+.card-center > .button { width: 100%; }
+
+/* Decorative icon bubble used on the error page. */
+.error-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Empty state block (dashed outline, muted copy). */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* ------------------------------------------------------------
+   12. File list (photos and videos of a ticket)
+   ------------------------------------------------------------ */
+.files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.files li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.files img,
+.files video {
+  display: block;
+  width: 100%;
+  height: 10rem;
+  object-fit: cover;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.files video { object-fit: contain; }
+
+.files a:hover img,
+.files a:hover video {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.files a {
+  font-size: 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------
+   13. Definition lists — equipment info block
+   ------------------------------------------------------------ */
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+dt {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   14. Progress bar (ticket upload progress)
+   ------------------------------------------------------------ */
+.progress {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 999px;
+  overflow: hidden;
+  accent-color: var(--accent);
+}
+.progress::-webkit-progress-bar {
+  background: var(--border);
+  border-radius: 999px;
+}
+.progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+.progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
+}

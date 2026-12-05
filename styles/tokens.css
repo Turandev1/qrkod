@@ -1,0 +1,99 @@
+/* ------------------------------------------------------------
+   1. Design Tokens
+   ------------------------------------------------------------ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --bg:              #eef2f7;   /* page backdrop */
+  --bg-subtle:       #f7f9fc;   /* secondary panels / zebra rows */
+  --surface:         #ffffff;   /* card surfaces */
+  --surface-alt:     #f8fafc;   /* inset areas */
+
+  /* Borders — fixed slate values (no color-mix) so borders stay
+     crisp and predictable. */
+  --border:          #e2e8f0;
+  --border-strong:   #cbd5e1;
+
+  /* Typography */
+  --text:            #0f172a;   /* primary */
+  --text-secondary:  #475569;   /* helper / secondary */
+  --text-muted:      #64748b;
+
+  /* Accents & status — same token names, refined values */
+  --accent:          #1d4ed8;
+  --accent-hover:    #1e40af;
+  --accent-soft:     #eff6ff;
+  --accent-contrast: #ffffff;
+
+  --danger:          #b91c1c;
+  --danger-hover:    #991b1b;
+  --danger-soft:     #fef2f2;
+  --danger-border:   #fecaca;
+
+  --success:         #15803d;
+  --success-soft:    #f0fdf4;
+  --success-border:  #bbf7d0;
+
+  --warning:         #b45309;
+  --warning-soft:    #fffbeb;
+
+  /* Radius & elevation */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 4px 14px rgba(15, 23, 42, 0.08);
+  --shadow-focus: 0 0 0 3px rgba(29, 78, 216, 0.28);
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Touch target */
+  --touch: 44px;
+}
+
+/* Dark mode — same token names, deeper surfaces and brighter accents.
+   Kept opt-in so the light palette stays the default on legacy devices. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:              #0b1220;
+    --bg-subtle:       #0f172a;
+    --surface:         #111c2e;
+    --surface-alt:     #0f172a;
+
+    --border:          #1e293b;
+    --border-strong:   #334155;
+
+    --text:            #e2e8f0;
+    --text-secondary:  #a7b5ca;
+    --text-muted:      #8798ae;
+
+    --accent:          #3b82f6;
+    --accent-hover:    #60a5fa;
+    --accent-soft:     #172554;
+    --accent-contrast: #08111f;
+
+    --danger:          #f87171;
+    --danger-hover:    #fca5a5;
+    --danger-soft:     #2a1416;
+    --danger-border:   #7f1d1d;
+
+    --success:         #4ade80;
+    --success-soft:    #0f2418;
+    --success-border:  #14532d;
+
+    --warning:         #fbbf24;
+    --warning-soft:    #2a2110;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.5);
+    --shadow-focus: 0 0 0 3px rgba(59, 130, 246, 0.4);
+  }
+}

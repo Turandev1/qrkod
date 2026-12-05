@@ -1,0 +1,48 @@
+/* ------------------------------------------------------------
+   15. Responsive tweaks
+   ------------------------------------------------------------ */
+/* Narrow screens: the sidebar becomes a top bar with a menu button. */
+@media screen and (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .sidebar {
+    height: auto;
+    max-height: 100dvh;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar__toggle { display: inline-flex; }
+  .sidebar__menu {
+    display: none;
+    flex-basis: 100%;
+    gap: var(--space-3);
+  }
+  .sidebar__menu[data-open="true"] { display: flex; }
+}
+
+@media (max-width: 640px) {
+  .content { padding: 1rem 0.75rem 2rem; }
+  .card { padding: 1rem; }
+  dl { padding: var(--space-4); }
+}
+
+@media (max-width: 480px) {
+  dl {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+  dt { margin-top: 0.5rem; }
+  dt:first-child { margin-top: 0; }
+  dd { margin-bottom: 0.25rem; }
+  .files { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+  .files img,
+  .files video { height: 8rem; }
+}

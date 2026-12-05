@@ -1,0 +1,35 @@
+/* ------------------------------------------------------------
+   6. Status text — keep original hooks
+   ------------------------------------------------------------ */
+.error {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+p.error { margin: 0; }
+
+.success {
+  color: var(--success);
+  background: var(--success-soft);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+p.success { margin: 0; }
+
+/* Generic status/alert blocks. Excludes .error/.success so those
+   keep their own colour treatment. */
+[role="status"]:not(.success, .error, .empty, :empty) {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.9375rem;
+}

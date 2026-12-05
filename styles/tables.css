@@ -1,0 +1,67 @@
+/* ------------------------------------------------------------
+   9. Tables — crisp, readable, tabular numerics
+   ------------------------------------------------------------ */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+thead th:first-child { border-top-left-radius: var(--radius-md); }
+thead th:last-child  { border-top-right-radius: var(--radius-md); }
+
+tbody tr:last-child td { border-bottom: 0; }
+
+tbody tr { transition: background-color 0.12s ease; }
+tbody tr:hover { background: var(--bg-subtle); }
+
+/* Numeric cells line up cleanly (IDs, counts, statuses). */
+td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   10. Badges
+   ------------------------------------------------------------ */
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.85em;
+  font-weight: 500;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
