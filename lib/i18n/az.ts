@@ -36,6 +36,8 @@ export const az = {
     showArchived: "Arxivi göstər",
     showCurrent: "Aktivləri göstər",
     empty: "Heç nə tapılmadı.",
+    noResults: "Nəticə tapılmadı",
+    noResultsFor: (query: string) => `"${query}" üzrə heç nə tapılmadı.`,
     optional: "(məcburi deyil)",
     actions: "Əməliyyatlar",
     failed: "Əməliyyat alınmadı. Yenidən cəhd edin.",

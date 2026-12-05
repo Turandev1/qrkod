@@ -3,6 +3,7 @@ import type { RequestError } from "@/lib/tickets/create";
 import type { FileProblem } from "@/lib/uploads/prepare";
 import { MAX_FILES, MAX_VIDEO_BYTES } from "@/lib/tickets/file-rules";
 import { az } from "./az";
+import { azTickets } from "./az-tickets";
 
 const videoMb = MAX_VIDEO_BYTES / 1024 / 1024;
 
@@ -36,6 +37,10 @@ export const azRequest = {
   sending: "Göndərilir…",
   sent: "Müraciətiniz göndərildi",
   number: "Müraciət nömrəsi:",
+  copy: "Kopyala",
+  copied: "Kopyalandı",
+  faultRequired: `${azTickets.fault} — seçim tələb olunur`,
+  phoneRequired: `${azTickets.contactPhone} — tələb olunur`,
   uploading: "Fayllar yüklənir:",
   keepOpen: "Səhifəni bağlamayın.",
   uploadFailed: "Müraciət qeydə alınıb, amma bu fayllar yüklənmədi:",

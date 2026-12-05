@@ -90,8 +90,8 @@ export default async function CustomersPage({
       {customers.length === 0 ? (
         <EmptyState
           icon={filtered ? "🔎" : "🏪"}
-          title={filtered ? "Nəticə tapılmadı" : az.common.empty}
-          text={filtered ? `"${query}" üzrə heç nə tapılmadı.` : undefined}
+          title={filtered ? az.common.noResults : az.common.empty}
+          text={filtered ? az.common.noResultsFor(query) : undefined}
           action={
             can.has("customers.create") && !archived ? (
               <Link href="/admin/customers/new" className="button">

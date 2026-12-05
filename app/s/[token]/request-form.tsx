@@ -214,7 +214,7 @@ export function RequestForm({ qrToken, maxText }: { qrToken: string; maxText: nu
             className={`secondary ${styles.copy}`}
             onClick={() => void copyNumber()}
           >
-            {copied ? "Kopyalandı" : "Kopyala"}
+            {copied ? text.copied : text.copy}
           </button>
         </div>
         {sending ? (
@@ -286,7 +286,7 @@ export function RequestForm({ qrToken, maxText }: { qrToken: string; maxText: nu
         </fieldset>
         {faultMissing && (
           <p className="error" id={faultErrorId} role="alert">
-            {azTickets.fault} — seçim tələb olunur
+            {text.faultRequired}
           </p>
         )}
 
@@ -375,7 +375,7 @@ export function RequestForm({ qrToken, maxText }: { qrToken: string; maxText: nu
           />
           {phoneMissing && (
             <span className="error" id={phoneErrorId} role="alert">
-              {azTickets.contactPhone} — tələb olunur
+              {text.phoneRequired}
             </span>
           )}
         </label>
