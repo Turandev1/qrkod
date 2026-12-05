@@ -79,10 +79,14 @@ Telefondan **foto ilə** müraciət üçün fayl birbaşa Supabase-ə yüklənir
 
 | Qovluq | Nə var |
 |---|---|
-| `app/` | Səhifələr (App Router) |
-| `lib/` | Server məntiqi, tiplər, mətn lüğəti (`lib/i18n/az.ts`) |
+| `app/` | Səhifələr (App Router) və yalnız onlara aid kod |
+| `components/` | Ortaq UI |
+| `lib/` | Ortaq məntiq, tiplər, mətn lüğəti (`lib/i18n/az/`) |
+| `styles/` | Qlobal stillər |
 | `supabase/` | Miqrasiyalar, nümunə məlumat, lokal konfiqurasiya |
-| `tests/` | `unit/`, `rbac/`, `e2e/` |
+| `tests/` | `unit/`, `rbac/` (`e2e/` planda) |
+
+Kod yazmazdan əvvəl struktur və layihə qaydalarını oxuyun: [AGENTS.md](AGENTS.md).
 
 ## Vercel və Supabase buludu
 
