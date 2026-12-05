@@ -357,6 +357,9 @@ isOneToOne: false
 "is_active_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"manageable_user_ids":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },

@@ -39,6 +39,7 @@ const broken: Answer = { data: null, error: { message: "db down" } };
 function userClient({ permissions = ALL, manageUser = yes, manageRole = yes } = {}) {
   const rpc = vi.fn<(name: string, args?: unknown) => Promise<Answer>>(async (name) => {
     if (name === "my_permissions") return { data: permissions, error: null };
+    if (name === "manageable_user_ids") return { data: [], error: null };
     return name === "can_manage_user" ? manageUser : manageRole;
   });
   const from = (table: string) => {
@@ -432,5 +433,35 @@ describe("deactivate, reactivate, reset", () => {
     userClient();
     await expect(reset("1234567")).resolves.toEqual({ error: azUsers.passwordShort });
     expect(createAdminClient).not.toHaveBeenCalled();
+  });
+});
+
+describe("the list page", () => {
+  test.each([
+    ["stops once the total is read", 1, 1],
+    ["without a total, reads until an empty page", 0, 2],
+  ])("%s", async (_, total, calls) => {
+    const db = userClient();
+    const rows = {
+      select: () => rows,
+      is: () => rows,
+      order: () => rows,
+      range: async () => ({ data: [], error: null }),
+    };
+    // The signed-in user's own profile first, then the list.
+    const own = db.from;
+    let profileReads = 0;
+    db.from = ((table: string) => (profileReads++ === 0 ? own(table) : rows)) as never;
+    const listUsers = vi.fn(async ({ page }: { page: number }) => ({
+      data: { users: page === 1 ? [{ id: TARGET, email: "a@example.test" }] : [], total },
+      error: null,
+    }));
+    vi.mocked(createAdminClient).mockReturnValue({ auth: { admin: { listUsers } } } as never);
+
+    await UsersPage();
+    expect(listUsers).toHaveBeenCalledTimes(calls);
+    // One question for the whole list, not one per account.
+    expect(db.rpc).toHaveBeenCalledWith("manageable_user_ids");
+    expect(db.rpc).not.toHaveBeenCalledWith("can_manage_user", expect.anything());
   });
 });

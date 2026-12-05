@@ -11,13 +11,22 @@ import { isPhoneLogin } from "./account";
 async function authEmails() {
   const admin = createAdminClient();
   const emails = new Map<string, string>();
-  // Until an empty page: the client's own nextPage is wrong past page 9.
+  // Until all are read: the client's own nextPage is wrong past page 9.
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) throw new Error("Could not read the accounts", { cause: error });
-    if (data.users.length === 0) return emails;
     for (const account of data.users) emails.set(account.id, account.email ?? "");
+    // The total saves asking for a last, empty page. Without it, the empty page ends the loop.
+    const total = "total" in data ? data.total : 0;
+    if (data.users.length === 0 || (total > 0 && emails.size >= total)) return emails;
   }
+}
+
+/** The accounts the signed-in user may change, as the database decides. */
+async function manageableIds(db: Awaited<ReturnType<typeof createClient>>) {
+  const { data, error } = await db.rpc("manageable_user_ids");
+  if (error) throw new Error("Could not check the accounts", { cause: error });
+  return new Set(data);
 }
 
 function loginText(email: string | undefined) {
@@ -30,7 +39,7 @@ function loginText(email: string | undefined) {
 export default async function UsersPage() {
   const user = await requirePermission("users.view");
   const db = await createClient();
-  const [people, emails] = await Promise.all([
+  const [people, emails, editable] = await Promise.all([
     selectAll((from, to) =>
       db
         .from("profiles")
@@ -41,18 +50,8 @@ export default async function UsersPage() {
         .range(from, to),
     ),
     authEmails(),
+    user.permissions.has("users.edit") ? manageableIds(db) : new Set<string>(),
   ]);
-
-  const editable = new Set<string>();
-  if (user.permissions.has("users.edit")) {
-    await Promise.all(
-      people.map(async ({ id }) => {
-        const { data, error } = await db.rpc("can_manage_user", { target_id: id });
-        if (error) throw new Error("Could not check the account", { cause: error });
-        if (data === true) editable.add(id);
-      }),
-    );
-  }
 
   return (
     <>

@@ -76,6 +76,19 @@ export function managementTests(world: () => World) {
       }
     });
 
+    test.each(SIGNED_IN)("manageable_user_ids as %s", async (actor) => {
+      const ids = must(await world().user[actor].client.rpc("manageable_user_ids"));
+      for (const target of TARGETS) {
+        expect(ids.includes(world().user[target].id), `${actor} -> ${target}`).toBe(
+          MANAGEABLE[actor].includes(target),
+        );
+      }
+    });
+
+    test("anon cannot ask who can be managed", async () => {
+      expectDenied(await world().anon.rpc("manageable_user_ids"));
+    });
+
     test("an account that was given user management counts as an admin", async () => {
       await withOverrides(world(), "staff", { "users.edit": true }, async () => {
         expect(await ask("admin", "staff")).toBe(false);

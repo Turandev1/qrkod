@@ -12,16 +12,12 @@ export interface Technician {
 /** Who can be given a ticket. Check the caller's tickets.view or tickets.assign first. */
 export async function listAssignableTechnicians(): Promise<Technician[]> {
   const db = createAdminClient();
-  const { data, error } = await db.rpc("assignable_technicians");
+  // At once, not one after the other: each is a round trip to the database.
+  const [{ data, error }, connected] = await Promise.all([
+    db.rpc("assignable_technicians"),
+    db.from("profiles").select("id").not("telegram_chat_id", "is", null),
+  ]);
   if (error) throw new Error("Could not read the technicians", { cause: error });
-  const connected = await db
-    .from("profiles")
-    .select("id")
-    .not("telegram_chat_id", "is", null)
-    .in(
-      "id",
-      data.map((t) => t.id),
-    );
   if (connected.error) {
     throw new Error("Could not read the technicians", { cause: connected.error });
   }

@@ -77,6 +77,8 @@
   background: var(--accent);
   color: var(--accent-contrast);
 }
+/* Spinner of the clicked link (components/nav-link.tsx). */
+.sidebar .nav-pending { margin-left: auto; }
 
 /* Signed-in user and sign-out, at the bottom. */
 .sidebar__user {
