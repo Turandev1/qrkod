@@ -42,6 +42,9 @@ async function main() {
   });
   console.log(`Supabase: ${url}`);
 
+
+
+
   const role = await supabase.from("roles").select("id").eq("key", "super_admin").single();
   if (role.error) throw new Error(`Could not read the super_admin role: ${role.error.message}`);
 
