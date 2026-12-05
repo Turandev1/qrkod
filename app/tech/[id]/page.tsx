@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
+import { StatusBadge } from "@/components/status-badge";
 import { TicketFiles } from "@/components/ticket-files";
 import { requirePermission } from "@/lib/auth/session";
 import { isUuid } from "@/lib/forms";
@@ -43,7 +44,7 @@ export default async function TechTicketPage({ params }: { params: Promise<{ id:
         <h1>
           {azTickets.number} {ticket.number}
         </h1>
-        <span className="badge">{azTickets.statuses[ticket.status]}</span>
+        <StatusBadge status={ticket.status} />
       </div>
       {ticket.status === "awaiting_confirmation" && (
         <p className="success">{azTech.awaitingConfirmation}</p>

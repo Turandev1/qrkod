@@ -33,3 +33,14 @@ p.success { margin: 0; }
   padding: var(--space-3) var(--space-4);
   font-size: 0.9375rem;
 }
+
+/* Ticket statuses: --tone is the colour of the status, for badges, rows and charts. */
+[data-status="new"] { --tone: var(--status-new); }
+[data-status="accepted"] { --tone: var(--status-accepted); }
+[data-status="assigned"] { --tone: var(--status-assigned); }
+[data-status="on_the_way"] { --tone: var(--status-on-the-way); }
+[data-status="in_repair"] { --tone: var(--status-in-repair); }
+[data-status="waiting_parts"] { --tone: var(--status-waiting); }
+[data-status="awaiting_confirmation"] { --tone: var(--status-confirmation); }
+[data-status="closed"] { --tone: var(--status-closed); }
+[data-status="cancelled"] { --tone: var(--status-cancelled); }

@@ -49,7 +49,7 @@ export const az = {
     customers: "Mağazalar",
     equipment: "Soyuducular",
     qr: "QR çapı",
-    dispatch: "Dispetçer",
+    requests: "Müraciətlər",
     reports: "Hesabatlar",
     menu: "Menyu",
   },
@@ -61,7 +61,7 @@ export const az = {
   },
   sections: {
     admin: "Admin paneli",
-    dispatch: "Dispetçer paneli",
+    requests: "Müraciətlər",
     tech: "Texnik səhifəsi",
     reports: "Hesabatlar",
     comingSoon: "Bu bölmə növbəti mərhələdə hazırlanacaq.",

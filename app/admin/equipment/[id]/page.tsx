@@ -30,7 +30,7 @@ export default async function EditEquipmentPage({ params }: { params: Promise<{ 
         <h1>
           {azDirectory.equipment.editTitle}: {data.code}
         </h1>
-        <Link href="/admin/equipment">{az.common.back}</Link>
+        <Link href={`/admin/equipment?customer=${data.customer_id}`}>{az.common.back}</Link>
       </div>
       {user.permissions.has("equipment.print_qr") && (
         <p>

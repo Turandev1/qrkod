@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { StatusBadge } from "@/components/status-badge";
 import { requirePermission } from "@/lib/auth/session";
+import { telegramBotUsername } from "@/lib/env";
 import { azTech } from "@/lib/i18n/az/tech";
 import { azTickets, formatDateTime } from "@/lib/i18n/az/tickets";
 import { createClient } from "@/lib/supabase/server";
 import { OPEN_STATUSES } from "@/lib/tickets/status";
+import { TelegramCard } from "./telegram-card";
 import styles from "./tech.module.css";
 
 const COLUMNS =
@@ -17,7 +20,11 @@ export default async function TechPage() {
   // Filtered here too: someone with tickets.view could read every ticket.
   const mine = () =>
     supabase.from("tickets").select(COLUMNS).eq("technician_id", user.id).is("deleted_at", null);
-  const [open, finished] = await Promise.all([
+  // Without a bot there is nothing to connect to.
+  const [telegram, open, finished] = await Promise.all([
+    telegramBotUsername()
+      ? supabase.from("profiles").select("telegram_chat_id").eq("id", user.id).maybeSingle()
+      : null,
     // The longest waiting first.
     mine().in("status", OPEN_STATUSES).order("created_at"),
     mine()
@@ -27,6 +34,7 @@ export default async function TechPage() {
   ]);
   const error = open.error ?? finished.error;
   if (error) throw new Error("Could not read the tickets", { cause: error });
+  if (telegram?.error) throw new Error("Could not read the profile", { cause: telegram.error });
 
   const list = (tickets: NonNullable<typeof open.data>) => (
     <ul className={styles.list}>
@@ -37,7 +45,7 @@ export default async function TechPage() {
               <strong>
                 {azTickets.number} {t.number}
               </strong>
-              <span className="badge">{azTickets.statuses[t.status]}</span>
+              <StatusBadge status={t.status} />
             </span>
             <strong>{t.customers.name}</strong>
             <span>{t.customers.address}</span>
@@ -54,6 +62,7 @@ export default async function TechPage() {
   return (
     <div className={styles.page}>
       <h1>{azTech.title}</h1>
+      {telegram && <TelegramCard connected={!!telegram.data?.telegram_chat_id} />}
       <h2>{azTech.open}</h2>
       {open.data?.length ? list(open.data) : <p className="muted">{azTech.noOpen}</p>}
       {!!finished.data?.length && (

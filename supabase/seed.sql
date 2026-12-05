@@ -3,16 +3,14 @@
 --
 --   superadmin@example.test   super_admin
 --   admin@example.test        admin
---   dispatcher@example.test   dispatcher
 --   +994500000001             technician 1
 --   +994500000002             technician 2
---   inactive@example.test     dispatcher, deactivated
+--   inactive@example.test     admin, deactivated
 
 -- Auth users. GoTrue cannot read NULL in the token columns, hence the empty strings.
 with account (id, email) as (values
   ('a0000000-0000-4000-8000-000000000001'::uuid, 'superadmin@example.test'),
   ('a0000000-0000-4000-8000-000000000002', 'admin@example.test'),
-  ('a0000000-0000-4000-8000-000000000003', 'dispatcher@example.test'),
   ('a0000000-0000-4000-8000-000000000004', '994500000001@phone.qrservis.local'),
   ('a0000000-0000-4000-8000-000000000005', '994500000002@phone.qrservis.local'),
   ('a0000000-0000-4000-8000-000000000006', 'inactive@example.test')
@@ -43,10 +41,9 @@ select v.id::uuid, v.full_name, v.phone, r.id, v.is_active
 from (values
   ('a0000000-0000-4000-8000-000000000001', 'Super Admin', null, 'super_admin', true),
   ('a0000000-0000-4000-8000-000000000002', 'Aynur Admin', null, 'admin', true),
-  ('a0000000-0000-4000-8000-000000000003', 'Dilarə Dispetçer', null, 'dispatcher', true),
   ('a0000000-0000-4000-8000-000000000004', 'Tural Texnik', '+994500000001', 'technician', true),
   ('a0000000-0000-4000-8000-000000000005', 'Rəşad Texnik', '+994500000002', 'technician', true),
-  ('a0000000-0000-4000-8000-000000000006', 'Deaktiv Dispetçer', null, 'dispatcher', false)
+  ('a0000000-0000-4000-8000-000000000006', 'Deaktiv Admin', null, 'admin', false)
 ) as v (id, full_name, phone, role_key, is_active)
 join public.roles r on r.key = v.role_key;
 
@@ -68,7 +65,38 @@ from (values
 cross join public.owner_companies o
 order by v.position;
 
--- Oldest first, so ticket numbers follow time (1001 ... 1003).
+-- Older, finished requests so that the reports have something to show: 60 over about five
+-- months, closed or cancelled, so no fridge is left with an open ticket.
+insert into public.tickets (
+  equipment_id, customer_id, fault_type, contact_phone, status, technician_id, work_done,
+  created_at, accepted_at, assigned_at, completed_at, closed_at, cancelled_at, updated_at
+)
+select e.id, e.customer_id,
+  (array['not_cooling', 'compressor', 'lighting', 'door', 'leaking', 'other'])
+    [1 + (n * n + n / 4) % 6]::public.fault_type,
+  '+994501110000',
+  (case when h.cancelled then 'cancelled' else 'closed' end)::public.ticket_status,
+  case when h.cancelled then null
+    when n % 3 = 0 then 'a0000000-0000-4000-8000-000000000005'::uuid
+    else 'a0000000-0000-4000-8000-000000000004'::uuid end,
+  case when h.cancelled then null else 'Nasazlıq aradan qaldırıldı' end,
+  h.opened,
+  case when not h.cancelled then h.opened + make_interval(mins => 5 + n % 50) end,
+  case when not h.cancelled then h.opened + make_interval(mins => 20 + n % 140) end,
+  case when not h.cancelled then h.opened + make_interval(hours => 4 + n * 7 % 44) end,
+  case when not h.cancelled then h.opened + make_interval(hours => 5 + n * 7 % 44 + n % 5) end,
+  case when h.cancelled then h.opened + make_interval(hours => 1 + n % 20) end,
+  h.opened + make_interval(hours => 6 + n * 7 % 44 + n % 5)
+from generate_series(1, 60) as n
+cross join lateral (
+  select now() - interval '7 days' - (60 - n) * interval '58 hours' as opened,
+    n % 11 = 0 as cancelled
+) h
+join public.equipment e
+  on e.id = ('e0000000-0000-4000-8000-00000000000' || (1 + (n * n + n / 3) % 5))::uuid
+order by n;
+
+-- Then the recent ones, oldest first, so ticket numbers follow time.
 --   id ..03 closed (tech 1), ..04 in_repair (tech 2), ..06 accepted (unassigned)
 -- The Frigorex fridges have no tickets, so a request can be sent for them right away.
 insert into public.tickets (
@@ -101,19 +129,19 @@ select t.id, e.event, e.old_status::public.ticket_status, e.new_status::public.t
   e.actor_id, case when e.event = 'ticket.assigned' then t.technician_id end, e.note, e.at
 from public.tickets t
 cross join lateral (
-  select 'a0000000-0000-4000-8000-000000000003'::uuid as dispatcher
+  select 'a0000000-0000-4000-8000-000000000002'::uuid as admin
 ) d
 cross join lateral (values
   ('ticket.created', null, 'new', null::uuid, null::text, t.created_at),
-  ('ticket.status_changed', 'new', 'accepted', d.dispatcher, null, t.accepted_at),
-  ('ticket.assigned', 'accepted', 'assigned', d.dispatcher, null, t.assigned_at),
+  ('ticket.status_changed', 'new', 'accepted', d.admin, null, t.accepted_at),
+  ('ticket.assigned', 'accepted', 'assigned', d.admin, null, t.assigned_at),
   ('ticket.status_changed', 'assigned', 'on_the_way', t.technician_id, null,
     case when t.status in ('in_repair', 'closed') then t.assigned_at + interval '20 minutes' end),
   ('ticket.status_changed', 'on_the_way', 'in_repair', t.technician_id, null,
     case when t.status in ('in_repair', 'closed') then t.assigned_at + interval '50 minutes' end),
   ('ticket.status_changed', 'in_repair', 'awaiting_confirmation', t.technician_id, null, t.completed_at),
-  ('ticket.closed', 'awaiting_confirmation', 'closed', d.dispatcher, null, t.closed_at),
-  ('ticket.status_changed', 'new', 'cancelled', d.dispatcher, 'Təkrar müraciət', t.cancelled_at)
+  ('ticket.closed', 'awaiting_confirmation', 'closed', d.admin, null, t.closed_at),
+  ('ticket.status_changed', 'new', 'cancelled', d.admin, 'Təkrar müraciət', t.cancelled_at)
 ) as e (event, old_status, new_status, actor_id, note, at)
 where e.at is not null;
 

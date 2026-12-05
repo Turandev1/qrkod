@@ -122,6 +122,16 @@ describe("signIn", () => {
   });
 
   test.each([
+    [["users.view", "tickets.view"], "/admin"],
+    [["tickets.view"], "/admin/requests"],
+  ])("sends a user with %o to %s", async (permissions, home) => {
+    use({ permissions });
+    await expect(submit("a@b.az")).rejects.toMatchObject({
+      digest: expect.stringContaining(`;${home};`),
+    });
+  });
+
+  test.each([
     ["an unusable identifier", "hello", "x"],
     ["an empty password", "a@b.az", ""],
   ])("gives the generic message for %s without asking the server", async (_, identifier, password) => {

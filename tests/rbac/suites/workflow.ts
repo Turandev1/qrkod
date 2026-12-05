@@ -4,13 +4,20 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import type { CurrentUser } from "@/lib/auth/types";
 import { azTickets } from "@/lib/i18n/az/tickets";
-import { ROLE_PERMISSIONS, type RoleKey } from "@/lib/rbac/permissions";
 import { createTicket } from "@/lib/tickets/create";
 import { TICKET_BUCKET } from "@/lib/tickets/file-rules";
 import { performTicketAction, type ActionData } from "@/lib/tickets/perform";
 import type { TicketAction } from "@/lib/tickets/status";
 import { loadEnv } from "../env";
-import { expectDenied, must, type Persona, type World } from "../fixtures";
+import {
+  expectDenied,
+  must,
+  PERMISSIONS_OF,
+  removeOutbox,
+  SIGNED_IN,
+  type SignedIn,
+  type World,
+} from "../fixtures";
 
 export function workflowTests(world: () => World) {
   describe("ticket workflow", () => {
@@ -37,16 +44,17 @@ export function workflowTests(world: () => World) {
       ) as { id: string }[];
       const ids = tickets.map((t) => t.id);
       if (!ids.length) return;
+      await removeOutbox(admin, ids);
       must(await admin.from("attachments").delete().in("ticket_id", ids));
       must(await admin.from("ticket_events").delete().in("ticket_id", ids));
       must(await admin.from("tickets").delete().in("id", ids));
     });
 
-    const person = (persona: Persona & RoleKey): CurrentUser => ({
+    const person = (persona: SignedIn): CurrentUser => ({
       id: world().user[persona].id,
       fullName: persona,
       phone: null,
-      permissions: new Set(ROLE_PERMISSIONS[persona]),
+      permissions: new Set(PERMISSIONS_OF[persona]),
     });
 
     const read = async () =>
@@ -128,7 +136,8 @@ export function workflowTests(world: () => World) {
         });
       expect(uploaded.error).toBeNull();
       try {
-        for (const client of [world().anon, world().user.dispatcher.client]) {
+        const { anon, user } = world();
+        for (const client of [anon, user.staff.client, user.admin.client]) {
           expect((await client.storage.from(TICKET_BUCKET).download(photo.path)).error).not.toBeNull();
         }
       } finally {
@@ -166,11 +175,11 @@ export function workflowTests(world: () => World) {
 
     test("the whole cycle, with its history", async () => {
       const id = await open();
-      const dispatcher = person("dispatcher");
+      const admin = person("admin");
       const technician = person("technician");
 
-      expect(await act(dispatcher, "accept")).toHaveProperty("ok");
-      expect(await act(dispatcher, "assign", { technicianId: technician.id })).toHaveProperty("ok");
+      expect(await act(admin, "accept")).toHaveProperty("ok");
+      expect(await act(admin, "assign", { technicianId: technician.id })).toHaveProperty("ok");
       expect(await act(technician, "depart")).toHaveProperty("ok");
       expect(await act(technician, "start_repair")).toHaveProperty("ok");
       expect(await act(technician, "wait_parts", { text: "seal" })).toHaveProperty("ok");
@@ -179,7 +188,7 @@ export function workflowTests(world: () => World) {
         error: azTickets.errors.required.work_done,
       });
       expect(await act(technician, "finish", { text: "new seal" })).toHaveProperty("ok");
-      expect(await act(dispatcher, "close")).toHaveProperty("ok");
+      expect(await act(admin, "close")).toHaveProperty("ok");
 
       const ticket = await read();
       expect(ticket).toMatchObject({
@@ -207,26 +216,26 @@ export function workflowTests(world: () => World) {
 
     test("forbidden actions change nothing", async () => {
       const id = await open();
-      const dispatcher = person("dispatcher");
+      const admin = person("admin");
       const technician = person("technician");
       const denied = { error: "Bu əməliyyata icazəniz yoxdur." };
 
       expect(await act(technician, "accept")).toEqual(denied);
-      expect(await act(dispatcher, "close")).toEqual({ error: azTickets.errors.notAllowedNow });
-      await act(dispatcher, "accept");
-      await act(dispatcher, "assign", { technicianId: technician.id });
+      expect(await act(admin, "close")).toEqual({ error: azTickets.errors.notAllowedNow });
+      await act(admin, "accept");
+      await act(admin, "assign", { technicianId: technician.id });
       const before = await history(id);
 
-      expect(await act(dispatcher, "depart")).toEqual(denied);
+      expect(await act(admin, "depart")).toEqual(denied);
       expect(await act(technician, "finish", { text: "x" })).toEqual({
         error: azTickets.errors.notAllowedNow,
       });
       const stale = { status: "accepted" as const, technicianId: null };
       expect(
-        await performTicketAction(dispatcher, id, "assign", stale, { technicianId: technician.id }),
+        await performTicketAction(admin, id, "assign", stale, { technicianId: technician.id }),
       ).toEqual({ error: azTickets.errors.stale });
-      expect(await act(dispatcher, "cancel")).toEqual({ error: azTickets.errors.required.reason });
-      expect(await performTicketAction(dispatcher, randomUUID(), "note", stale)).toEqual(denied);
+      expect(await act(admin, "cancel")).toEqual({ error: azTickets.errors.required.reason });
+      expect(await performTicketAction(admin, randomUUID(), "note", stale)).toEqual(denied);
 
       expect(await read()).toMatchObject({ status: "assigned" });
       expect(await history(id)).toEqual(before);
@@ -235,29 +244,29 @@ export function workflowTests(world: () => World) {
     test("only an active technician can be assigned; the technician can be changed", async () => {
       const w = world();
       await open();
-      const dispatcher = person("dispatcher");
+      const admin = person("admin");
       const first = person("technician");
       const second = w.user.otherTechnician.id;
-      await act(dispatcher, "accept");
+      await act(admin, "accept");
 
       const unavailable = { error: azTickets.errors.technicianUnavailable };
-      expect(await act(dispatcher, "assign", { technicianId: dispatcher.id })).toEqual(unavailable);
+      expect(await act(admin, "assign", { technicianId: admin.id })).toEqual(unavailable);
 
       const setActive = async (is_active: boolean) =>
         must(await w.admin.from("profiles").update({ is_active }).eq("id", second));
       try {
         await setActive(false);
-        expect(await act(dispatcher, "assign", { technicianId: second })).toEqual(unavailable);
+        expect(await act(admin, "assign", { technicianId: second })).toEqual(unavailable);
       } finally {
         await setActive(true);
       }
 
-      await act(dispatcher, "assign", { technicianId: first.id });
+      await act(admin, "assign", { technicianId: first.id });
       await act(first, "depart");
-      expect(await act(dispatcher, "assign", { technicianId: first.id })).toEqual({
+      expect(await act(admin, "assign", { technicianId: first.id })).toEqual({
         error: azTickets.errors.sameTechnician,
       });
-      expect(await act(dispatcher, "assign", { technicianId: second })).toHaveProperty("ok");
+      expect(await act(admin, "assign", { technicianId: second })).toHaveProperty("ok");
       expect(await read()).toMatchObject({ status: "assigned", technician_id: second });
       expect(await act(first, "depart")).toEqual({ error: "Bu əməliyyata icazəniz yoxdur." });
 
@@ -273,15 +282,93 @@ export function workflowTests(world: () => World) {
       expect(assigned).toEqual([{ technician_id: first.id }, { technician_id: second }]);
     });
 
+    /** The messages waiting to be sent about a ticket. */
+    const queued = async (ticketId: string) =>
+      must(
+        await world()
+          .admin.from("outbox")
+          .select("event, channel, status, attempts, payload")
+          .eq("payload->>ticket_id", ticketId)
+          .order("created_at"),
+      );
+
+    const message = (event: string, payload: Record<string, string>) => ({
+      event,
+      channel: "telegram",
+      status: "pending",
+      attempts: 0,
+      payload,
+    });
+
+    test("creating a ticket queues one message; a refused creation queues none", async () => {
+      const id = await open();
+      const created = [message("ticket.created", { ticket_id: id })];
+      expect(await queued(id)).toEqual(created);
+
+      const create = (p_id: string, p_qr_token: string) =>
+        world().admin.rpc("create_ticket", {
+          p_id,
+          p_qr_token,
+          p_fault_type: "other",
+          p_contact_phone: "+994501234567",
+        });
+      const second = randomUUID();
+      expect((await create(second, token)).error?.code).toBe("23505");
+      expect(await queued(second)).toEqual([]);
+      const unknown = randomUUID();
+      expect(must(await create(unknown, "0".repeat(32)))).toBeNull();
+      expect(await queued(unknown)).toEqual([]);
+      expect(await queued(id)).toEqual(created);
+    });
+
+    test("each assignment queues one message for its technician; a refused one none", async () => {
+      const w = world();
+      const id = await open();
+      const admin = person("admin");
+      const first = w.user.technician.id;
+      const second = w.user.otherTechnician.id;
+      const created = message("ticket.created", { ticket_id: id });
+      const assigned = (technician_id: string) =>
+        message("ticket.assigned", { ticket_id: id, technician_id });
+
+      await act(admin, "accept");
+      expect(await queued(id)).toEqual([created]);
+
+      // Refused by the database function itself (not a technician), by the server (stale)
+      // and by the function's own staleness check.
+      expect(await act(admin, "assign", { technicianId: admin.id })).toHaveProperty("error");
+      const stale = { status: "new" as const, technicianId: null };
+      expect(
+        await performTicketAction(admin, id, "assign", stale, { technicianId: first }),
+      ).toEqual({ error: azTickets.errors.stale });
+      const applied = await w.admin.rpc("change_ticket", {
+        p_ticket_id: id,
+        p_actor_id: admin.id,
+        p_event: "ticket.assigned",
+        p_expected_status: "new",
+        p_new_status: "assigned",
+        p_technician_id: first,
+      });
+      expect(must(applied)).toBe(false);
+      expect(await queued(id)).toEqual([created]);
+
+      expect(await act(admin, "assign", { technicianId: first })).toHaveProperty("ok");
+      expect(await queued(id)).toEqual([created, assigned(first)]);
+
+      expect(await act(admin, "assign", { technicianId: second })).toHaveProperty("ok");
+      await act(admin, "note", { text: "called" });
+      expect(await queued(id)).toEqual([created, assigned(first), assigned(second)]);
+    });
+
     test("a note leaves the status alone", async () => {
       const id = await open();
-      expect(await act(person("dispatcher"), "note", { text: "called" })).toHaveProperty("ok");
+      expect(await act(person("admin"), "note", { text: "called" })).toHaveProperty("ok");
       expect(await read()).toMatchObject({ status: "new" });
       expect(await history(id)).toContainEqual({
         event: "ticket.note",
         old_status: null,
         new_status: null,
-        actor_id: world().user.dispatcher.id,
+        actor_id: world().user.admin.id,
         note: "called",
       });
     });
@@ -318,7 +405,7 @@ export function workflowTests(world: () => World) {
       }
     });
 
-    test.each(["anon", "dispatcher", "admin"] as const)(
+    test.each(["anon", ...SIGNED_IN] as const)(
       "the ticket functions are closed to %s",
       async (who) => {
         const w = world();

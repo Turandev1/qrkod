@@ -1,12 +1,14 @@
 // Writes that must be rejected, each next to a positive control.
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { ROLE_KEYS, ROLE_PERMISSIONS, type Permission } from "@/lib/rbac/permissions";
+import type { Permission } from "@/lib/rbac/permissions";
 import {
   EMAIL_DOMAIN,
   expectDenied,
   MARK,
   must,
+  PERMISSIONS_OF,
+  SIGNED_IN,
   TEST_PERMISSION,
   withOverrides,
   type World,
@@ -94,6 +96,16 @@ const SERVER_ONLY: Record<string, ServerOnlyTable> = {
     key: ["event"],
     patch: { status: "sent" },
     target: () => ({ event: `${MARK}.fixture` }),
+  },
+  telegram_links: {
+    row: (w) => ({
+      user_id: w.user.otherTechnician.id,
+      code: `${MARK}-forged`,
+      expires_at: "2099-01-01T00:00:00Z",
+    }),
+    key: ["user_id"],
+    patch: { code: `${MARK}-tampered` },
+    target: (w) => ({ user_id: w.user.technician.id }),
   },
 };
 
@@ -188,7 +200,7 @@ export function writeTests(world: () => World) {
     });
   });
 
-  describe.each([...ROLE_KEYS, "anon" as const])("server-only tables as %s", (actor) => {
+  describe.each([...SIGNED_IN, "anon" as const])("server-only tables as %s", (actor) => {
     test.each(Object.keys(SERVER_ONLY))("cannot insert, update or delete %s", async (table) => {
       const w = world();
       const spec = SERVER_ONLY[table];
@@ -211,7 +223,7 @@ export function writeTests(world: () => World) {
   });
 
   describe("privilege escalation", () => {
-    test.each(ROLE_KEYS)("%s cannot change their own role", async (role) => {
+    test.each(SIGNED_IN)("%s cannot change their own role", async (role) => {
       const w = world();
       const { id, client } = w.user[role];
       const wanted = role === "super_admin" ? w.roleId.admin : w.roleId.super_admin;
@@ -221,7 +233,7 @@ export function writeTests(world: () => World) {
       expect(profile).toEqual({ role_id: w.roleId[role] });
     });
 
-    test.each(ROLE_KEYS)("%s cannot grant a permission to themselves", async (role) => {
+    test.each(SIGNED_IN)("%s cannot grant a permission to themselves", async (role) => {
       const w = world();
       const { id, client } = w.user[role];
       const row = { user_id: id, permission_key: "users.manage_admins", granted: true };
@@ -236,12 +248,12 @@ export function writeTests(world: () => World) {
       expect(mine).toEqual([{ granted: false }]);
     });
 
-    test.each(ROLE_KEYS)("%s cannot add a permission to their own role", async (role) => {
+    test.each(SIGNED_IN)("%s cannot add a permission to their own role", async (role) => {
       const w = world();
       // A permission the role lacks; the super admin lacks only tickets.work.
       const permission_key: Permission =
         role === "super_admin" || role === "admin" ? "tickets.work" : "users.manage_admins";
-      expect(ROLE_PERMISSIONS[role]).not.toContain(permission_key);
+      expect(PERMISSIONS_OF[role]).not.toContain(permission_key);
       const row = { role_id: w.roleId[role], permission_key };
       const result = await w.user[role].client.from("role_permissions").insert(row);
       // This is a seeded role: undo before asserting, in case the insert got through.
@@ -274,9 +286,9 @@ export function writeTests(world: () => World) {
     beforeAll(() => moveFridge("c"));
     afterAll(() => moveFridge("a"));
 
-    describe.each(ROLE_KEYS)("as %s", (role) => {
+    describe.each(SIGNED_IN)("as %s", (role) => {
       const can = (action: string) =>
-        (ROLE_PERMISSIONS[role] as readonly string[]).includes(`${table}.${action}`);
+        (PERMISSIONS_OF[role] as readonly string[]).includes(`${table}.${action}`);
 
       test(`insert needs ${table}.create`, async () => {
         const ops = operations(world(), resource, role);
@@ -352,10 +364,10 @@ export function writeTests(world: () => World) {
       expect(await read()).toEqual(before);
     });
 
-    describe("each permission on its own (dispatcher with one override)", () => {
+    describe("each permission on its own (other staff with one override)", () => {
       const withOnly = (action: string, fn: (ops: ReturnType<typeof operations>) => Promise<void>) =>
-        withOverrides(world(), "dispatcher", { [`${table}.${action}`]: true }, async () => {
-          const ops = operations(world(), resource, "dispatcher");
+        withOverrides(world(), "staff", { [`${table}.${action}`]: true }, async () => {
+          const ops = operations(world(), resource, "staff");
           try {
             await fn(ops);
           } finally {

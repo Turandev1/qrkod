@@ -31,22 +31,12 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-export const ROLE_KEYS = ["super_admin", "admin", "dispatcher", "technician"] as const;
+export const ROLE_KEYS = ["super_admin", "admin", "technician"] as const;
 
 export type RoleKey = (typeof ROLE_KEYS)[number];
 
 export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
   super_admin: PERMISSIONS.filter((p) => p !== "tickets.work"),
   admin: PERMISSIONS.filter((p) => p !== "tickets.work" && p !== "users.manage_admins"),
-  dispatcher: [
-    "tickets.view",
-    "tickets.accept",
-    "tickets.assign",
-    "tickets.cancel",
-    "tickets.close",
-    "tickets.note",
-    "customers.view",
-    "equipment.view",
-  ],
   technician: ["tickets.work"],
 };

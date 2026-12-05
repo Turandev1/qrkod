@@ -7,6 +7,7 @@ import { cleanup, createWorld, type World } from "./fixtures";
 import { accessTests } from "./suites/access";
 import { functionTests } from "./suites/functions";
 import { managementTests } from "./suites/management";
+import { notificationTests } from "./suites/notifications";
 import { readTests } from "./suites/reads";
 import { openTicketTests } from "./suites/tickets";
 import { workflowTests } from "./suites/workflow";
@@ -45,5 +46,6 @@ describe("rbac", () => {
   accessTests(get);
   openTicketTests(get);
   workflowTests(get);
+  notificationTests(get);
   managementTests(get);
 });

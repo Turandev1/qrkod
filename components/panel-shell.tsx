@@ -23,7 +23,7 @@ export async function PanelShell({ children }: { children: React.ReactNode }) {
               <NavLink href="/tech">{azTech.title}</NavLink>
             )}
             {ADMIN_SECTIONS.filter((s) => user.permissions.has(s.permission)).map((s) => (
-              <NavLink key={s.href} href={s.href}>
+              <NavLink key={s.href} href={s.href} also={s.also}>
                 {s.label}
               </NavLink>
             ))}

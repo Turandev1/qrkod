@@ -30,9 +30,10 @@ app/                 səhifələr və yalnız həmin səhifəyə aid kod
   admin/{requests,users,customers,equipment,qr}/
   tech/  reports/
   s/[token]/         QR ilə açılan, girişsiz müraciət səhifəsi
+  api/               xarici çağırışlar (Telegram webhook, bildiriş təkrarı)
 components/          bir neçə bölmənin işlətdiyi UI
 lib/                 ortaq məntiq
-  auth/  rbac/  supabase/  tickets/  qr/  uploads/
+  auth/  rbac/  supabase/  tickets/  qr/  uploads/  notifications/  reports/
   i18n/az/           bütün istifadəçi mətnləri: index.ts (ortaq) və bölmə faylları
   navigation.ts      panel menyusu
   search.ts  links.ts  forms.ts  env.ts
@@ -53,7 +54,8 @@ scripts/             köməkçi skriptlər
 | Ortaq UI: iki və daha çox bölmənin işlətdiyi və ya ümumi blok (boş siyahı, səhifə başlığı) | `components/` |
 | Ortaq məntiq və tiplər, səhifədən asılı olmayan sahə məntiqi (bir istifadəçisi olsa da) | `lib/` |
 | Sifariş qaydaları (status, əməliyyat, yaratma) | `lib/tickets/` |
-| Yeni sahə (məsələn bildiriş) | `lib/<sahə>/` |
+| Bildiriş (outbox, kanal adapteri) | `lib/notifications/` |
+| Yeni sahə | `lib/<sahə>/` |
 
 - Bir bölmə başqa bölmənin qovluğundan import etmir. Lazımdırsa, kodu `lib/` və ya `components/`-ə köçürün.
 - `lib/` və `components/` heç vaxt `app/`-dən import etmir.

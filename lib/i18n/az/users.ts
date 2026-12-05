@@ -22,7 +22,7 @@ export const azUsers = {
   inactive: "Deaktiv",
   details: "Məlumatlar",
   resetTitle: "Parolu dəyiş",
-  resetHint: "İstifadəçi bütün cihazlarda sistemdən çıxarılacaq.",
+  resetHint: "İstifadəçi bütün cihazlarda sistemdən çıxarılacaq və Telegramı yenidən qoşmalı olacaq.",
   resetSubmit: "Parolu dəyiş",
   deactivate: "Deaktiv et",
   deactivateConfirm: "Hesab deaktiv edilsin? İstifadəçi dərhal girişi itirəcək.",
@@ -50,6 +50,8 @@ export const azUsers = {
   deactivateFailed:
     "Deaktivasiya tam başa çatmadı. Hesabın vəziyyətini yoxlayın və yenidən cəhd edin.",
   activateFailed: "Aktivləşdirmə tam başa çatmadı. Yenidən cəhd edin.",
+  telegramKept:
+    "Dəyişiklik saxlanıldı, amma köhnə Telegram bağlantısı ayrılmadı. Parolu yenidən dəyişin.",
   revokeFailed:
     "Parol dəyişdirildi, amma açıq sessiyalar bağlanmadı. Parolu yenidən dəyişin.",
 } as const;

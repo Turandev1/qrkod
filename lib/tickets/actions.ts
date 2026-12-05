@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { requireUser } from "@/lib/auth/session";
 import { field, type FormState } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
+import { sendPendingSafely } from "@/lib/notifications/send";
 import { performTicketAction } from "./perform";
 import { isTicketAction, type TicketAction, type TicketState } from "./status";
 
@@ -34,6 +36,8 @@ export async function ticketAction(
   if (result.ok) {
     revalidatePath("/admin/requests", "layout");
     revalidatePath("/tech", "layout");
+    // The change may have queued a message; it is sent after the response.
+    after(sendPendingSafely);
   }
   return result;
 }

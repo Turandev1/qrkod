@@ -65,3 +65,10 @@ td {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.badge[data-status] {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--tone) 35%, transparent);
+  font-weight: 600;
+}

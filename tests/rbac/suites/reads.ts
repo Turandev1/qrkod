@@ -1,13 +1,16 @@
 // Which rows each role can and cannot read, for every table.
 import { describe, expect, test } from "vitest";
-import { PERMISSIONS, ROLE_KEYS, type RoleKey } from "@/lib/rbac/permissions";
+import { PERMISSIONS, ROLE_KEYS } from "@/lib/rbac/permissions";
 import {
   column,
   expectDenied,
   must,
+  SIGNED_IN,
+  STAFF_ROLE,
   TEST_PERMISSION,
   TEST_ROLE,
   type Persona,
+  type SignedIn,
   type World,
 } from "../fixtures";
 
@@ -20,20 +23,20 @@ type Visible = "all" | string[];
 interface TableReads {
   column: string;
   fixtures: (w: World) => string[];
-  see: (w: World) => Record<RoleKey, Visible>;
+  see: (w: World) => Record<SignedIn, Visible>;
 }
 
-const everyone = (): Record<RoleKey, Visible> => ({
+const everyone = (): Record<SignedIn, Visible> => ({
   super_admin: "all",
   admin: "all",
-  dispatcher: "all",
+  staff: "all",
   technician: "all",
 });
 
-const staffAnd = (technician: Visible, dispatcher: Visible = "all"): Record<RoleKey, Visible> => ({
+const staffAnd = (technician: Visible, staff: Visible = "all"): Record<SignedIn, Visible> => ({
   super_admin: "all",
   admin: "all",
-  dispatcher,
+  staff,
   technician,
 });
 
@@ -47,7 +50,7 @@ export const READABLE_TABLES: Record<string, TableReads> = {
   },
   roles: {
     column: "key",
-    fixtures: () => [...ROLE_KEYS, TEST_ROLE],
+    fixtures: () => [...ROLE_KEYS, TEST_ROLE, STAFF_ROLE],
     see: everyone,
   },
   permissions: {
@@ -62,12 +65,12 @@ export const READABLE_TABLES: Record<string, TableReads> = {
   },
   user_permissions: {
     column: "user_id",
-    fixtures: (w) => ROLE_KEYS.map((r) => w.user[r].id),
-    see: (w) => staffAnd([w.user.technician.id], [w.user.dispatcher.id]),
+    fixtures: (w) => SIGNED_IN.map((r) => w.user[r].id),
+    see: (w) => staffAnd([w.user.technician.id], [w.user.staff.id]),
   },
   profiles: {
     column: "id",
-    fixtures: (w) => [...ROLE_KEYS.map((r) => w.user[r].id), w.user.otherTechnician.id],
+    fixtures: (w) => [...SIGNED_IN.map((r) => w.user[r].id), w.user.otherTechnician.id],
     see: (w) => staffAnd([w.user.technician.id]),
   },
   customers: {
@@ -122,7 +125,7 @@ const viewOf = (ticket: string[], customers: string[], equipment: string[]) => (
 });
 
 export function readTests(world: () => World) {
-  describe.each(ROLE_KEYS)("reads as %s", (role) => {
+  describe.each(SIGNED_IN)("reads as %s", (role) => {
     test.each(TABLE_NAMES)("%s", async (table) => {
       const w = world();
       const spec = READABLE_TABLES[table];
@@ -137,8 +140,8 @@ export function readTests(world: () => World) {
       }
     });
 
-    test("outbox is not readable", async () => {
-      expectDenied(await world().user[role].client.from("outbox").select("id"));
+    test.each(["outbox", "telegram_links"])("%s is not readable", async (table) => {
+      expectDenied(await world().user[role].client.from(table).select("*"));
     });
   });
 
@@ -195,7 +198,7 @@ export function readTests(world: () => World) {
   });
 
   describe("anon reads nothing", () => {
-    test.each([...TABLE_NAMES, "outbox"])("%s", async (table) => {
+    test.each([...TABLE_NAMES, "outbox", "telegram_links"])("%s", async (table) => {
       const w = world();
       // Positive control: there is something to read.
       expect(must(await w.admin.from(table).select("*").limit(1))).toHaveLength(1);

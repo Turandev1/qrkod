@@ -121,7 +121,7 @@ export function availableActions(ticket: TicketState, actor: Actor): TicketActio
   );
 }
 
-/** The steps of the assigned technician; other actions the user may have belong to dispatch. */
+/** The steps of the assigned technician; other actions the user may have belong to the admin. */
 export const technicianActions = (ticket: TicketState, actor: Actor): TicketAction[] =>
   availableActions(ticket, actor).filter((action) => "ownOnly" in TICKET_ACTIONS[action]);
 

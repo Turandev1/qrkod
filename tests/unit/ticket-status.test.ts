@@ -13,10 +13,10 @@ import {
 } from "@/lib/tickets/status";
 
 const actor = (role: RoleKey, id = "me") => ({ id, permissions: new Set(ROLE_PERMISSIONS[role]) });
-const dispatcher = actor("dispatcher");
+const admin = actor("admin");
 const technician = actor("technician");
 
-const DISPATCHER: Record<TicketStatus, TicketAction[]> = {
+const ADMIN: Record<TicketStatus, TicketAction[]> = {
   new: ["accept", "cancel", "note"],
   accepted: ["assign", "cancel", "note"],
   assigned: ["assign", "cancel", "note"],
@@ -43,8 +43,8 @@ const OWN_TECHNICIAN: Record<TicketStatus, TicketAction[]> = {
 describe.each(TICKET_STATUSES)("a ticket that is %s", (status) => {
   const ticket = { status, technicianId: "me" };
 
-  test("offers the dispatcher exactly these actions", () => {
-    expect(availableActions(ticket, dispatcher)).toEqual(DISPATCHER[status]);
+  test("offers the admin exactly these actions", () => {
+    expect(availableActions(ticket, admin)).toEqual(ADMIN[status]);
   });
 
   test("offers its technician exactly these actions", () => {

@@ -1,4 +1,5 @@
 // The list's filters. Everything here comes from the URL, so an invalid value is ignored.
+import { parseDay } from "@/lib/baku-date";
 import { isUuid } from "@/lib/forms";
 import { matches } from "@/lib/search";
 import { REASSIGNABLE_STATUSES, TICKET_STATUSES, type TicketStatus } from "@/lib/tickets/status";
@@ -13,20 +14,14 @@ export interface Filters {
   to: string;
 }
 
+export { createdRange } from "@/lib/baku-date";
+
 export type SearchParams = Partial<
   Record<"q" | "status" | "technician" | "from" | "to", string | string[]>
 >;
 
 const text = (value: string | string[] | undefined) =>
   typeof value === "string" ? value.trim() : "";
-
-/** The value if it is a real calendar date of this century, otherwise "". */
-function date(value: string): string {
-  if (!/^20\d\d-\d\d-\d\d$/.test(value)) return "";
-  const parsed = new Date(`${value}T00:00:00Z`);
-  // "2026-02-30" parses as a date in March.
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value) ? value : "";
-}
 
 export function parseFilters(params: SearchParams): Filters {
   const status = text(params.status);
@@ -36,20 +31,8 @@ export function parseFilters(params: SearchParams): Filters {
     status:
       status === "all" ? "all" : (TICKET_STATUSES.find((known) => known === status) ?? "open"),
     technicianId: isUuid(technician) ? technician.toLowerCase() : "",
-    from: date(text(params.from)),
-    to: date(text(params.to)),
-  };
-}
-
-// Baku is UTC+4 all year.
-const dayStart = (day: string) => Date.parse(`${day}T00:00:00+04:00`);
-const DAY = 24 * 60 * 60 * 1000;
-
-/** The bounds of tickets.created_at: from `gte` up to, but not including, `lt`. */
-export function createdRange({ from, to }: Pick<Filters, "from" | "to">) {
-  return {
-    gte: from ? new Date(dayStart(from)).toISOString() : null,
-    lt: to ? new Date(dayStart(to) + DAY).toISOString() : null,
+    from: parseDay(text(params.from)),
+    to: parseDay(text(params.to)),
   };
 }
 

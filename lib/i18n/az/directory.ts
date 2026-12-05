@@ -34,7 +34,7 @@ export const azDirectory = {
     archiveConfirm: "Soyuducu arxivə göndərilsin?",
     storeRequired: "Arxivdə olmayan mağaza seçin.",
     hasOpenTicket:
-      "Soyuducunun açıq sifarişi var. Əvvəlcə sifariş bağlanmalı və ya ləğv edilməlidir.",
+      "Soyuducunun açıq müraciəti var. Əvvəlcə müraciət bağlanmalı və ya ləğv edilməlidir.",
     storeArchived: "Soyuducunun mağazası arxivdədir. Əvvəlcə mağazanı arxivdən qaytarın.",
   },
 } as const;

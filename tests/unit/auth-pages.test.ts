@@ -2,8 +2,8 @@
 import { AuthSessionMissingError } from "@supabase/supabase-js";
 import { describe, expect, test, vi } from "vitest";
 import AdminPage from "@/app/admin/page";
-import DispatchTicketPage from "@/app/admin/requests/[id]/page";
-import DispatchPage from "@/app/admin/requests/page";
+import RequestPage from "@/app/admin/requests/[id]/page";
+import RequestsPage from "@/app/admin/requests/page";
 import ReportsPage from "@/app/reports/page";
 import TechTicketPage from "@/app/tech/[id]/page";
 import TechPage from "@/app/tech/page";
@@ -49,11 +49,11 @@ const PAGES: [string, () => Promise<unknown>, RoleKey[]][] = [
   ["/admin", AdminPage, ["super_admin", "admin"]],
   [
     "/admin/requests",
-    () => DispatchPage({ searchParams: Promise.resolve({}) }),
-    ["super_admin", "admin", "dispatcher"],
+    () => RequestsPage({ searchParams: Promise.resolve({}) }),
+    ["super_admin", "admin"],
   ],
   ["/tech", TechPage, ["technician"]],
-  ["/reports", ReportsPage, ["super_admin", "admin"]],
+  ["/reports", () => ReportsPage({ searchParams: Promise.resolve({}) }), ["super_admin", "admin"]],
 ];
 
 describe.each(PAGES)("%s", (_path, page, allowed) => {
@@ -73,8 +73,8 @@ describe.each(PAGES)("%s", (_path, page, allowed) => {
 
 // The ticket pages read by id; the guard must come before that.
 describe.each([
-  ["/admin/requests/[id]", DispatchTicketPage, "super_admin" as const, "technician" as const],
-  ["/tech/[id]", TechTicketPage, "technician" as const, "dispatcher" as const],
+  ["/admin/requests/[id]", RequestPage, "super_admin" as const, "technician" as const],
+  ["/tech/[id]", TechTicketPage, "technician" as const, "admin" as const],
 ])("%s", (_path, page, allowed, refused) => {
   const open = () => page({ params: Promise.resolve({ id: "not-an-id" }) });
 

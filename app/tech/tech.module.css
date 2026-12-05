@@ -48,3 +48,25 @@
 .stack form button {
   flex: 1;
 }
+
+.telegram p {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.telegram form button {
+  flex: 1;
+}
+
+.state {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.telegram[data-connected="true"] .state {
+  color: var(--success);
+  background: var(--success-soft);
+}

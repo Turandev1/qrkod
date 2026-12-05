@@ -25,14 +25,14 @@ const faults: Record<FaultType, string> = {
 /** Button labels. */
 const actions: Record<TicketAction, string> = {
   accept: "Qəbul et",
-  assign: "Texnik təyin et",
+  assign: "Texnikə göndər",
   depart: "Yola çıxdım",
   start_repair: "Təmirə başladım",
   wait_parts: "Hissə gözləyirəm",
   resume: "Təmirə davam edirəm",
   finish: "İşi bitirdim",
-  close: "Sifarişi bağla",
-  cancel: "Sifarişi ləğv et",
+  close: "Müraciəti bağla",
+  cancel: "Müraciəti ləğv et",
   note: "Qeyd əlavə et",
 };
 
@@ -58,11 +58,11 @@ export const azTickets = {
   noFiles: "Fayl əlavə edilməyib.",
   fileMissing: "Fayl yüklənməyib.",
   errors: {
-    stale: "Sifariş artıq dəyişib. Səhifəni yeniləyib yenidən cəhd edin.",
-    notAllowedNow: "Sifarişin indiki statusunda bu əməliyyat mümkün deyil.",
+    stale: "Müraciət artıq dəyişib. Səhifəni yeniləyib yenidən cəhd edin.",
+    notAllowedNow: "Müraciətin indiki statusunda bu əməliyyat mümkün deyil.",
     technicianRequired: "Texniki seçin.",
-    sameTechnician: "Sifariş artıq bu texnikə təyin edilib.",
-    technicianUnavailable: "Bu texnikə sifariş vermək olmur (deaktivdir və ya texnik deyil).",
+    sameTechnician: "Müraciət artıq bu texnikə təyin edilib.",
+    technicianUnavailable: "Bu texnikə müraciət vermək olmur (deaktivdir və ya texnik deyil).",
     tooLong: "Mətn çox uzundur.",
     required: {
       work_done: "Görülən işi yazın.",

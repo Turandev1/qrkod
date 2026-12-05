@@ -7,5 +7,5 @@ export const azTech = {
   map: "Xəritədə aç",
   storePhone: "Mağaza telefonu",
   part: "Hansı hissə gözlənilir",
-  awaitingConfirmation: "İş bitib. Dispetçerin təsdiqi gözlənilir.",
+  awaitingConfirmation: "İş bitib. Adminin təsdiqi gözlənilir.",
 } as const;

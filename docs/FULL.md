@@ -2,6 +2,8 @@
 
 [MVP](MVP.md) pilotundan sonra başlanır. Mərhələlər bu ardıcıllıqla gedir, hər biri ayrıca istifadəyə verilə bilər. Subagent qaydaları MVP planının 8-ci bölməsindəki kimidir.
 
+> MVP-dən sonrakı dəyişiklik: dispetçer rolu yoxdur, işini admin görür. Aşağıda "dispetçer" yazılan yerlər admini bildirir.
+
 ## A: Hesablar və icazələr
 
 ### Texnikin öz hesabı (kabinet)

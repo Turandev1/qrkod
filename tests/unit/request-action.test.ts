@@ -1,13 +1,17 @@
 // The public form's server action: anyone can call it, with anything.
 import { createHash } from "node:crypto";
+import { after } from "next/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { submitRequest } from "@/app/s/[token]/actions";
+import { sendPendingSafely } from "@/lib/notifications/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createTicket } from "@/lib/tickets/create";
 
 const requestHeaders = vi.hoisted(() => new Map<string, string>());
 
 vi.mock("next/headers", () => ({ headers: async () => requestHeaders }));
+vi.mock("next/server", () => ({ after: vi.fn() }));
+vi.mock("@/lib/notifications/send", () => ({ sendPendingSafely: vi.fn() }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 vi.mock("@/lib/tickets/create", () => ({ createTicket: vi.fn() }));
 
@@ -107,9 +111,16 @@ describe("creating", () => {
     expect(vi.mocked(createTicket).mock.calls).toEqual([[valid]]);
   });
 
+  test("the message is sent after the response", async () => {
+    await submitRequest(valid);
+    expect(after).toHaveBeenCalledExactlyOnceWith(sendPendingSafely);
+    expect(sendPendingSafely).not.toHaveBeenCalled();
+  });
+
   test("returns the refusal of createTicket", async () => {
     vi.mocked(createTicket).mockResolvedValue({ ok: false, error: "already_open" });
     expect(await submitRequest(valid)).toEqual({ ok: false, error: "already_open" });
+    expect(after).not.toHaveBeenCalled();
   });
 
   test("an unexpected error is logged and not shown", async () => {

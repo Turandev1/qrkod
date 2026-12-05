@@ -85,14 +85,14 @@ isOneToOne: false
                   ]
                 },"outbox": {
                   Row: {
-                    "attempts": number,"channel": string,"created_at": string,"event": string,"id": string,"payload": NonNullable<Json>,"status": string,"updated_at": string
+                    "attempts": number,"channel": string,"created_at": string,"event": string,"id": string,"last_error": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"channel": string,"created_at"?: string,"event": string,"id"?: string,"payload": NonNullable<Json>,"status"?: string,"updated_at"?: string
+                    "attempts"?: number,"channel": string,"created_at"?: string,"event": string,"id"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "attempts"?: number,"channel"?: string,"created_at"?: string,"event"?: string,"id"?: string,"payload"?: NonNullable<Json>,"status"?: string,"updated_at"?: string
+                    "attempts"?: number,"channel"?: string,"created_at"?: string,"event"?: string,"id"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -198,6 +198,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"telegram_links": {
+                  Row: {
+                    "code": string,"expires_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"expires_at": string,"user_id": string
+                  }
+                  Update: {
+                    "code"?: string,"expires_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "telegram_links_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"ticket_events": {
                   Row: {
@@ -309,6 +329,25 @@ isOneToOne: false
 "change_ticket":
 { Args: { "p_actor_id": string,"p_event": string,"p_expected_status": Database["public"]['Enums']["ticket_status"],"p_expected_technician"?: string,"p_new_status"?: Database["public"]['Enums']["ticket_status"],"p_note"?: string,"p_technician_id"?: string,"p_ticket_id": string,"p_work_done"?: string }; Returns: boolean
                            },
+"claim_outbox":
+{ Args: { "p_limit"?: number }; Returns: {
+              "attempts": number,
+"channel": string,
+"created_at": string,
+"event": string,
+"id": string,
+"last_error": string | null,
+"next_attempt_at": string,
+"payload": NonNullable<Json>,
+"status": string,
+"updated_at": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "outbox"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "create_ticket":
 { Args: { "p_contact_phone": string,"p_description"?: string,"p_external_ref"?: string,"p_fault_type": Database["public"]['Enums']["fault_type"],"p_files"?: Json,"p_id": string,"p_qr_token": string,"p_source"?: string }; Returns: number
                            },

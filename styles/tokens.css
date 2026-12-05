@@ -38,6 +38,27 @@
   --warning:         #b45309;
   --warning-soft:    #fffbeb;
 
+  /* One colour per ticket status (styles/status.css). */
+  --status-new:          #1d4ed8;
+  --status-accepted:     #4338ca;
+  --status-assigned:     #7e22ce;
+  --status-on-the-way:   #0e7490;
+  --status-in-repair:    #a16207;
+  --status-waiting:      #c2410c;
+  --status-confirmation: #be185d;
+  --status-closed:       #15803d;
+  --status-cancelled:    #64748b;
+
+  /* Charts: request outcomes, a single series, and the four stages in order. */
+  --chart-closed:        #15803d;
+  --chart-open:          #3b82f6;
+  --chart-cancelled:     #94a3b8;
+  --chart-series:        #2563eb;
+  --chart-stage-1:       #7fb0f5;
+  --chart-stage-2:       #3b82f6;
+  --chart-stage-3:       #1d4ed8;
+  --chart-stage-4:       #172e6e;
+
   /* Radius & elevation */
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -91,6 +112,25 @@
 
     --warning:         #fbbf24;
     --warning-soft:    #2a2110;
+
+    --status-new:          #60a5fa;
+    --status-accepted:     #a5b4fc;
+    --status-assigned:     #d8b4fe;
+    --status-on-the-way:   #67e8f9;
+    --status-in-repair:    #fde047;
+    --status-waiting:      #fdba74;
+    --status-confirmation: #f9a8d4;
+    --status-closed:       #4ade80;
+    --status-cancelled:    #94a3b8;
+
+    --chart-closed:        #16a34a;
+    --chart-open:          #3b82f6;
+    --chart-cancelled:     #64748b;
+    --chart-series:        #3b82f6;
+    --chart-stage-1:       #1d5bc4;
+    --chart-stage-2:       #3b82f6;
+    --chart-stage-3:       #7fb0f5;
+    --chart-stage-4:       #cfe2fd;
 
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
     --shadow-card-hover: 0 6px 20px rgba(0, 0, 0, 0.5);

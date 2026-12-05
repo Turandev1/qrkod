@@ -78,14 +78,18 @@ export default async function EquipmentPage({
         )}
       </div>
 
-      {customer && (
-        <p className="toolbar">
-          <Link href={listHref("", archived)}>{text.all}</Link>
-          {can.has("equipment.print_qr") && !store?.deleted_at && (
-            <Link href={`/admin/qr?customer=${customer}`}>{azDirectory.printQr}</Link>
-          )}
-        </p>
-      )}
+      <p className="toolbar">
+        {can.has("customers.view") && (
+          <Link href="/admin/customers">← {az.nav.customers}</Link>
+        )}
+        {customer && <Link href={listHref("", archived)}>{text.all}</Link>}
+        {customer && can.has("customers.edit") && !store?.deleted_at && (
+          <Link href={`/admin/customers/${customer}`}>{azDirectory.customers.editTitle}</Link>
+        )}
+        {customer && can.has("equipment.print_qr") && !store?.deleted_at && (
+          <Link href={`/admin/qr?customer=${customer}`}>{azDirectory.printQr}</Link>
+        )}
+      </p>
 
       <form className="toolbar" key={`${customer}:${archived}:${query}`}>
         <input name="q" type="search" placeholder={text.search} defaultValue={query} />

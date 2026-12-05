@@ -3,7 +3,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { expect } from "vitest";
-import { ROLE_KEYS, type RoleKey } from "@/lib/rbac/permissions";
+import { ROLE_KEYS, ROLE_PERMISSIONS, type Permission, type RoleKey } from "@/lib/rbac/permissions";
 import { loadEnv } from "./env";
 
 /** Prefix of names, paths and outbox events. */
@@ -11,23 +11,44 @@ export const MARK = "rbac-suite";
 export const EMAIL_DOMAIN = "rbac-suite.test";
 export const TEST_ROLE = "rbac_suite_role";
 export const TEST_PERMISSION = "rbac_suite.target";
+/** Panel users who are neither admins nor technicians. Exists only while the suite runs. */
+export const STAFF_ROLE = "rbac_suite_staff";
+const STAFF_PERMISSIONS: readonly Permission[] = [
+  "tickets.view",
+  "tickets.accept",
+  "tickets.assign",
+  "tickets.cancel",
+  "tickets.close",
+  "tickets.note",
+  "customers.view",
+  "equipment.view",
+];
 
-/** One signed-in user per role, a second technician and an Auth user without a profile. */
+/** The kinds of signed-in user: the seeded roles and "staff" (STAFF_ROLE). */
+export const SIGNED_IN = ["super_admin", "admin", "staff", "technician"] as const;
+export type SignedIn = (typeof SIGNED_IN)[number];
+export const PERMISSIONS_OF: Record<SignedIn, readonly Permission[]> = {
+  ...ROLE_PERMISSIONS,
+  staff: STAFF_PERMISSIONS,
+};
+
+/** One signed-in user per SIGNED_IN, a second technician and an Auth user without a profile. */
 const PERSONAS = {
   super_admin: "super_admin",
   admin: "admin",
-  dispatcher: "dispatcher",
+  staff: "staff",
   technician: "technician",
   otherTechnician: "technician",
   orphan: null,
-} as const satisfies Record<string, RoleKey | null>;
+} as const satisfies Record<string, SignedIn | null>;
 export type Persona = keyof typeof PERSONAS;
+export const PERSONA_NAMES = Object.keys(PERSONAS) as Persona[];
 
 /** A user_permissions row per role that changes nothing (the role lacks the permission). */
-export const NOOP_OVERRIDE: Record<RoleKey, string> = {
+export const NOOP_OVERRIDE: Record<SignedIn, string> = {
   super_admin: "tickets.work",
   admin: "tickets.work",
-  dispatcher: "tickets.work",
+  staff: "tickets.work",
   technician: "reports.view",
 };
 
@@ -36,7 +57,7 @@ export interface World {
   admin: SupabaseClient;
   anon: SupabaseClient;
   user: Record<Persona, { id: string; client: SupabaseClient }>;
-  roleId: Record<RoleKey | "test", string>;
+  roleId: Record<SignedIn | "test", string>;
   company: string;
   customer: { a: string; b: string; c: string };
   /** "free" has no ticket. */
@@ -74,6 +95,12 @@ function client(key: "publishableKey" | "serviceRoleKey") {
   });
 }
 
+/** The outbox rows the ticket functions wrote. Their events are not marked. */
+export async function removeOutbox(admin: SupabaseClient, ticketIds: string[]) {
+  if (!ticketIds.length) return;
+  must(await admin.from("outbox").delete().in("payload->>ticket_id", ticketIds));
+}
+
 export async function cleanup(admin: SupabaseClient) {
   const userIds: string[] = [];
   for (let page = 1; ; page++) {
@@ -103,11 +130,12 @@ export async function cleanup(admin: SupabaseClient) {
   await remove("attachments", "ticket_id", tickets);
   await remove("ticket_events", "ticket_id", tickets);
   must(await admin.from("outbox").delete().like("event", `${MARK}%`));
+  await removeOutbox(admin, tickets);
   await remove("tickets", "id", tickets);
   await remove("equipment", "id", equipment);
   await remove("customers", "id", customers);
   await remove("owner_companies", "id", companies);
-  // Profiles and user_permissions go with the Auth user.
+  // Profiles, user_permissions and telegram_links go with the Auth user.
   for (const id of userIds) must(await admin.auth.admin.deleteUser(id));
   must(await admin.from("roles").delete().like("key", "rbac\\_suite%"));
   must(await admin.from("permissions").delete().like("key", "rbac\\_suite%"));
@@ -130,7 +158,10 @@ async function build(admin: SupabaseClient): Promise<World> {
     must(await admin.from(table).insert(rows));
   };
 
-  await insert("roles", { key: TEST_ROLE, name: `${MARK}: role` });
+  await insert("roles", [
+    { key: TEST_ROLE, name: `${MARK}: role` },
+    { key: STAFF_ROLE, name: `${MARK}: staff` },
+  ]);
   await insert("permissions", { key: TEST_PERMISSION });
   const roles = must(await admin.from("roles").select("id, key")) as { id: string; key: string }[];
   const idOfRole = (key: string) => {
@@ -140,13 +171,17 @@ async function build(admin: SupabaseClient): Promise<World> {
   };
   const roleId = {
     ...(Object.fromEntries(ROLE_KEYS.map((k) => [k, idOfRole(k)])) as Record<RoleKey, string>),
+    staff: idOfRole(STAFF_ROLE),
     test: idOfRole(TEST_ROLE),
   };
-  await insert("role_permissions", { role_id: roleId.test, permission_key: TEST_PERMISSION });
+  await insert("role_permissions", [
+    { role_id: roleId.test, permission_key: TEST_PERMISSION },
+    ...STAFF_PERMISSIONS.map((permission_key) => ({ role_id: roleId.staff, permission_key })),
+  ]);
 
   // Password sign-ins are rate limited: each user signs in exactly once per run.
   const user = {} as World["user"];
-  for (const [persona, role] of Object.entries(PERSONAS) as [Persona, RoleKey | null][]) {
+  for (const [persona, role] of Object.entries(PERSONAS) as [Persona, SignedIn | null][]) {
     const email = `${persona.toLowerCase()}-${randomBytes(4).toString("hex")}@${EMAIL_DOMAIN}`;
     const password = randomBytes(24).toString("base64url");
     const created = must(
@@ -167,7 +202,7 @@ async function build(admin: SupabaseClient): Promise<World> {
 
   await insert(
     "user_permissions",
-    ROLE_KEYS.map((role) => ({
+    SIGNED_IN.map((role) => ({
       user_id: user[role].id,
       permission_key: NOOP_OVERRIDE[role],
       granted: false,
@@ -228,7 +263,18 @@ async function build(admin: SupabaseClient): Promise<World> {
       kind: "photo",
     })),
   );
-  await insert("outbox", { event: `${MARK}.fixture`, channel: "telegram", payload: {} });
+  // "sent", so that no sender ever picks it up.
+  await insert("outbox", {
+    event: `${MARK}.fixture`,
+    channel: "telegram",
+    payload: {},
+    status: "sent",
+  });
+  await insert("telegram_links", {
+    user_id: user.technician.id,
+    code: `${MARK}-${randomBytes(12).toString("hex")}`,
+    expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+  });
 
   return {
     admin,
@@ -259,7 +305,7 @@ export async function withOverrides(
         .eq("user_id", user_id)
         .in("permission_key", keys),
     );
-  const noop = NOOP_OVERRIDE[persona as RoleKey];
+  const noop = NOOP_OVERRIDE[persona as SignedIn];
   await clear();
   try {
     must(

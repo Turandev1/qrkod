@@ -3,7 +3,9 @@
 // The public form: no login, so everything that arrives here is untrusted and limited.
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { normalizePhone } from "@/lib/auth/identifier";
+import { sendPendingSafely } from "@/lib/notifications/send";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   createTicket,
@@ -82,7 +84,10 @@ export async function submitRequest(input: unknown): Promise<RequestResult> {
   if (typeof request === "string") return { ok: false, error: request };
   try {
     if (!(await withinLimits(request.qrToken))) return { ok: false, error: "rate_limit" };
-    return await createTicket(request);
+    const result = await createTicket(request);
+    // The admins are told after the response: the person does not wait for Telegram.
+    if (result.ok) after(sendPendingSafely);
+    return result;
   } catch (error) {
     console.error("Public request failed:", error);
     return { ok: false, error: "failed" };

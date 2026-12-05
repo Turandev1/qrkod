@@ -1,7 +1,17 @@
 // Losing access with an already issued session, and user_permissions overrides.
 import { describe, expect, test } from "vitest";
-import { PERMISSIONS, ROLE_KEYS, ROLE_PERMISSIONS, type RoleKey } from "@/lib/rbac/permissions";
-import { column, expectDenied, MARK, must, withOverrides, type World } from "../fixtures";
+import { PERMISSIONS } from "@/lib/rbac/permissions";
+import {
+  column,
+  expectDenied,
+  MARK,
+  must,
+  PERMISSIONS_OF,
+  SIGNED_IN,
+  withOverrides,
+  type SignedIn,
+  type World,
+} from "../fixtures";
 import { READABLE_TABLES } from "./reads";
 
 const BLOCKS = {
@@ -9,19 +19,19 @@ const BLOCKS = {
   archived: { blocked: { deleted_at: new Date().toISOString() }, restored: { deleted_at: null } },
 };
 
-const myPermissions = async (w: World, role: RoleKey) =>
+const myPermissions = async (w: World, role: SignedIn) =>
   (must(await w.user[role].client.rpc("my_permissions")) as string[]).sort();
 
-const has = async (w: World, role: RoleKey, perm: string) =>
+const has = async (w: World, role: SignedIn, perm: string) =>
   must(await w.user[role].client.rpc("has_permission", { perm }));
 
-const canManage = async (w: World, role: RoleKey, target: RoleKey) =>
+const canManage = async (w: World, role: SignedIn, target: SignedIn) =>
   must(
     await w.user[role].client.rpc("can_manage_role", { target_role_id: w.roleId[target] }),
   );
 
 /** Which of the fixture rows (by column) the user sees. */
-const sees = async (w: World, role: RoleKey, table: string) => {
+const sees = async (w: World, role: SignedIn, table: string) => {
   const spec = READABLE_TABLES[table];
   return column(
     await w.user[role].client
@@ -34,20 +44,20 @@ const sees = async (w: World, role: RoleKey, table: string) => {
 
 export function accessTests(world: () => World) {
   describe.each(Object.entries(BLOCKS))("%s user, session issued before", (_name, block) => {
-    test.each(ROLE_KEYS)("%s loses all access at once", async (role) => {
+    test.each(SIGNED_IN)("%s loses all access at once", async (role) => {
       const w = world();
       const { id, client: db } = w.user[role];
       const setProfile = async (patch: object) =>
         must(await w.admin.from("profiles").update(patch).eq("id", id));
       // Positive control, before.
-      expect(await myPermissions(w, role)).toEqual([...ROLE_PERMISSIONS[role]].sort());
+      expect(await myPermissions(w, role)).toEqual([...PERMISSIONS_OF[role]].sort());
       expect(must(await db.from("tickets").select("id").eq("id", w.ticket.a))).toHaveLength(1);
 
       try {
         await setProfile(block.blocked);
 
         expect(await myPermissions(w, role)).toEqual([]);
-        expect(await has(w, role, ROLE_PERMISSIONS[role][0])).toBe(false);
+        expect(await has(w, role, PERMISSIONS_OF[role][0])).toBe(false);
         expect(await canManage(w, role, "technician")).toBe(false);
         expect(must(await db.rpc("is_active_user"))).toBe(false);
 
@@ -57,6 +67,7 @@ export function accessTests(world: () => World) {
           expect(must(await db.from(table).select("*")), table).toEqual(expected);
         }
         expectDenied(await db.from("outbox").select("id"));
+        expectDenied(await db.from("telegram_links").select("user_id"));
 
         const name = `${MARK}: by blocked ${role}`;
         expectDenied(await db.from("customers").insert({ name, address: "address" }));
@@ -82,7 +93,7 @@ export function accessTests(world: () => World) {
       } finally {
         await setProfile(block.restored);
       }
-      expect(await myPermissions(w, role)).toEqual([...ROLE_PERMISSIONS[role]].sort());
+      expect(await myPermissions(w, role)).toEqual([...PERMISSIONS_OF[role]].sort());
     });
   });
 
@@ -113,14 +124,14 @@ export function accessTests(world: () => World) {
     test("revoking tickets.view hides tickets and everything under them", async () => {
       const w = world();
       const tables = ["tickets", "ticket_events", "attachments"];
-      await withOverrides(w, "dispatcher", { "tickets.view": false }, async () => {
-        expect(await has(w, "dispatcher", "tickets.view")).toBe(false);
-        for (const table of tables) expect(await sees(w, "dispatcher", table), table).toEqual([]);
-        expect(await sees(w, "dispatcher", "profiles")).toEqual([w.user.dispatcher.id]);
+      await withOverrides(w, "staff", { "tickets.view": false }, async () => {
+        expect(await has(w, "staff", "tickets.view")).toBe(false);
+        for (const table of tables) expect(await sees(w, "staff", table), table).toEqual([]);
+        expect(await sees(w, "staff", "profiles")).toEqual([w.user.staff.id]);
         // Other permissions are untouched.
-        expect(await sees(w, "dispatcher", "customers")).toHaveLength(3);
+        expect(await sees(w, "staff", "customers")).toHaveLength(3);
       });
-      for (const table of tables) expect(await sees(w, "dispatcher", table)).toHaveLength(3);
+      for (const table of tables) expect(await sees(w, "staff", table)).toHaveLength(3);
     });
 
     test("revoking tickets.work takes the technician's own tickets away", async () => {
@@ -147,15 +158,15 @@ export function accessTests(world: () => World) {
       expect(must(await w.admin.from("customers").select("id").eq("name", name))).toEqual([]);
     });
 
-    test("users.create given to a dispatcher manages non-admin roles only", async () => {
+    test("users.create given to other staff manages non-admin roles only", async () => {
       const w = world();
-      await withOverrides(w, "dispatcher", { "users.create": true }, async () => {
-        expect(await canManage(w, "dispatcher", "technician")).toBe(true);
-        expect(await canManage(w, "dispatcher", "dispatcher")).toBe(true);
-        expect(await canManage(w, "dispatcher", "admin")).toBe(false);
-        expect(await canManage(w, "dispatcher", "super_admin")).toBe(false);
+      await withOverrides(w, "staff", { "users.create": true }, async () => {
+        expect(await canManage(w, "staff", "technician")).toBe(true);
+        expect(await canManage(w, "staff", "staff")).toBe(true);
+        expect(await canManage(w, "staff", "admin")).toBe(false);
+        expect(await canManage(w, "staff", "super_admin")).toBe(false);
       });
-      expect(await canManage(w, "dispatcher", "technician")).toBe(false);
+      expect(await canManage(w, "staff", "technician")).toBe(false);
     });
 
     test("users.manage_admins given to an admin never reaches super_admin", async () => {
@@ -174,7 +185,7 @@ export function accessTests(world: () => World) {
       ) as Record<string, boolean>;
       await withOverrides(w, "super_admin", overrides, async () => {
         expect(await myPermissions(w, "super_admin")).toEqual(
-          [...ROLE_PERMISSIONS.super_admin].sort(),
+          [...PERMISSIONS_OF.super_admin].sort(),
         );
         expect(await has(w, "super_admin", "tickets.work")).toBe(false);
         expect(await has(w, "super_admin", "users.manage_admins")).toBe(true);

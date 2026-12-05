@@ -6,6 +6,8 @@ Tam versiya: [FULL.md](FULL.md). Dizayn nümunələri: `assets/designs/`.
 
 **Məqsəd:** müraciət açılır, dispetçer görüb texnik təyin edir, texnik işi bitirir, sifariş bağlanır.
 
+> **Dəyişiklik (2026-12-05):** dispetçer rolu və ayrıca dispetçer paneli ləğv edilib. Dispetçerin işini **admin** görür: panelin **Müraciətlər** bölməsi (`/admin/requests`). Soyuducular menyuda ayrıca deyil, mağazanın içindən idarə olunur. Aşağıda "dispetçer" yazılan yerlər admini bildirir.
+
 ## 1. Qəbul edilmiş qərarlar
 
 | Mövzu | Qərar |
@@ -39,8 +41,7 @@ Tam versiya: [FULL.md](FULL.md). Dizayn nümunələri: `assets/designs/`.
 |---|---|---|
 | Mağaza | Girişsiz (QR) | Müraciət açır |
 | Super admin | Login | Hər şey. Digər adminləri yalnız o yaradır |
-| Admin | Login | İstifadəçilər (texnik, dispetçer), mağazalar, soyuducular, QR, hesabatlar, sifarişlər |
-| Dispetçer | Login | Sifarişləri qəbul edir, texnik təyin edir, ləğv edir, bağlayır |
+| Admin | Login | İstifadəçilər (texnik), mağazalar, soyuducular, QR, hesabatlar, sifarişlər |
 | Texnik | Login (telefon) | Yalnız özünə təyin edilən sifarişlər |
 
 MVP-də hər rolun icazələri hazır dəstdir. Amma kod **rolun adını yox, icazəni** yoxlayır, ona görə tam versiyada panel əlavə edəndə kod yenidən yazılmır.

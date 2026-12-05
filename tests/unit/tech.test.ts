@@ -3,6 +3,7 @@ import { isValidElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import TechTicketPage from "@/app/tech/[id]/page";
 import TechPage from "@/app/tech/page";
+import { TelegramCard } from "@/app/tech/telegram-card";
 import { ActionForm } from "@/components/action-form";
 import { mapUrl, telHref } from "@/lib/links";
 import { PERMISSIONS, ROLE_PERMISSIONS, type Permission } from "@/lib/rbac/permissions";
@@ -26,6 +27,7 @@ type Call = [method: string, ...args: unknown[]];
 function use(
   response: { data?: unknown; error?: unknown },
   permissions: readonly Permission[] = ROLE_PERMISSIONS.technician,
+  chatId: string | null = null,
 ) {
   const queries: Call[][] = [];
   vi.mocked(createClient).mockResolvedValue({
@@ -33,7 +35,13 @@ function use(
     rpc: async () => ({ data: permissions, error: null }),
     from: (table: string) => {
       if (table === "profiles") {
-        const data = { full_name: "Test", phone: null, is_active: true, deleted_at: null };
+        const data = {
+          full_name: "Test",
+          phone: null,
+          is_active: true,
+          deleted_at: null,
+          telegram_chat_id: chatId,
+        };
         return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data }) }) }) };
       }
       const calls: Call[] = [];
@@ -72,6 +80,13 @@ const ticket = (status: TicketStatus) => ({
   equipment: { code: "AZ-000002", model: null },
 });
 
+/** The props of the Telegram card in a rendered tree. */
+function cards(node: ReactNode): unknown[] {
+  if (Array.isArray(node)) return node.flatMap(cards);
+  if (!isValidElement<{ children?: ReactNode }>(node)) return [];
+  return node.type === TelegramCard ? [node.props] : cards(node.props.children);
+}
+
 /** The keys of the ActionForms in a rendered tree. */
 function formKeys(node: ReactNode): string[] {
   if (Array.isArray(node)) return node.flatMap(formKeys);
@@ -81,6 +96,21 @@ function formKeys(node: ReactNode): string[] {
 
 beforeEach(() => {
   vi.mocked(createClient).mockReset();
+  vi.stubEnv("TELEGRAM_BOT_USERNAME", "");
+});
+
+test("without a bot there is no Telegram card", async () => {
+  use({ data: [] });
+  expect(cards(await TechPage())).toEqual([]);
+});
+
+test.each([
+  [null, false],
+  ["777", true],
+])("with a bot the card shows chat %s as connected: %s", async (chatId, connected) => {
+  vi.stubEnv("TELEGRAM_BOT_USERNAME", "qr_test_bot");
+  use({ data: [] }, ROLE_PERMISSIONS.technician, chatId);
+  expect(cards(await TechPage())).toEqual([{ connected }]);
 });
 
 test("the list reads only the own tickets: the open ones and the last 20 finished", async () => {

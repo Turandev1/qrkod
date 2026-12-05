@@ -54,7 +54,9 @@ export function TicketActionForm({
             </option>
             {others.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.phone ? `${t.fullName} (${t.phone})` : t.fullName}
+                {[t.phone ? `${t.fullName} (${t.phone})` : t.fullName]
+                  .concat(t.telegramConnected ? [] : [azRequests.noTelegram])
+                  .join(" · ")}
               </option>
             ))}
           </select>

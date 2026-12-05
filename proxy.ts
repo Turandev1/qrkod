@@ -32,8 +32,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Not for static files, nor for the public request page /s/<qr_token>.
+  // Not for static files, the API routes, nor the public request page /s/<qr_token>.
   matcher: [
-    "/((?!_next/static|_next/image|s/|.*\\.(?:ico|png|jpg|jpeg|gif|svg|webp|css|js|map|txt|xml|webmanifest|woff2?)$).*)",
+    "/((?!_next/static|_next/image|s/|api/|.*\\.(?:ico|png|jpg|jpeg|gif|svg|webp|css|js|map|txt|xml|webmanifest|woff2?)$).*)",
   ],
 };

@@ -22,7 +22,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const ACTOR = "a0000000-0000-4000-8000-000000000001";
 const TARGET = "a0000000-0000-4000-8000-000000000002";
-const DISPATCHER = "d0000000-0000-4000-8000-000000000001";
+const OFFICE = "d0000000-0000-4000-8000-000000000001";
 const TECHNICIAN = "d0000000-0000-4000-8000-000000000002";
 const PHONE_EMAIL = "994500000009@phone.qrservis.local";
 const ALL = ["users.view", "users.create", "users.edit"];
@@ -87,7 +87,7 @@ function adminClient({
   const row = {
     full_name: "Target",
     phone: null,
-    role_id: DISPATCHER,
+    role_id: OFFICE,
     is_active: true,
     ...profile,
   };
@@ -106,6 +106,8 @@ function adminClient({
       select: () => ({ eq: () => ({ single: async () => ({ data: row, error: null }) }) }),
       insert: (values: unknown) => write("insert", values),
       update: (values: unknown) => ({ eq: () => write("update", values) }),
+      // telegram_links of the account.
+      delete: () => ({ eq: () => write("unlink", TARGET) }),
     }),
   };
   vi.mocked(createAdminClient).mockReturnValue(client as never);
@@ -119,17 +121,17 @@ function form(fields: Record<string, string>) {
 }
 
 const PASSWORD = "secret-pass-1";
-const newDispatcher = {
+const newOffice = {
   full_name: "New Person",
-  role_id: DISPATCHER,
+  role_id: OFFICE,
   email: "New@Example.test",
   phone: "",
   password: PASSWORD,
 };
-const newTechnician = { ...newDispatcher, role_id: TECHNICIAN, email: "", phone: "050 000 00 09" };
-const edit = { full_name: "Renamed", role_id: DISPATCHER, phone: "" };
+const newTechnician = { ...newOffice, role_id: TECHNICIAN, email: "", phone: "050 000 00 09" };
+const edit = { full_name: "Renamed", role_id: OFFICE, phone: "" };
 
-const create = (fields: Record<string, string> = newDispatcher) => createUser({}, form(fields));
+const create = (fields: Record<string, string> = newOffice) => createUser({}, form(fields));
 const update = (fields: Record<string, string> = edit) => updateUser(TARGET, {}, form(fields));
 const reset = (password = PASSWORD) => resetPassword(TARGET, {}, form({ password }));
 
@@ -198,7 +200,7 @@ describe("when the database says no", () => {
   ])("createUser refuses a role it may not give (%o)", async (manageRole, error) => {
     const db = userClient({ manageRole });
     await expect(create()).resolves.toEqual({ error });
-    expect(db.rpc).toHaveBeenCalledWith("can_manage_role", { target_role_id: DISPATCHER });
+    expect(db.rpc).toHaveBeenCalledWith("can_manage_role", { target_role_id: OFFICE });
     expect(createAdminClient).not.toHaveBeenCalled();
   });
 
@@ -226,7 +228,7 @@ describe("createUser", () => {
     await expect(create()).rejects.toMatchObject(TO_LIST);
     expect(admin.writes).toEqual([
       ["createUser", { email: "new@example.test", password: PASSWORD, email_confirm: true }],
-      ["insert", { id: TARGET, full_name: "New Person", phone: null, role_id: DISPATCHER }],
+      ["insert", { id: TARGET, full_name: "New Person", phone: null, role_id: OFFICE }],
     ]);
   });
 
@@ -240,12 +242,12 @@ describe("createUser", () => {
 
   test.each([
     ["a technician without a phone", { ...newTechnician, phone: "" }, azUsers.phoneRequired],
-    ["no e-mail", { ...newDispatcher, email: "" }, azUsers.emailInvalid],
-    ["a number as the e-mail", { ...newDispatcher, email: "0500000009" }, azUsers.emailInvalid],
-    ["the internal domain", { ...newDispatcher, email: PHONE_EMAIL }, azUsers.emailInvalid],
-    ["a bad phone", { ...newDispatcher, phone: "123" }, az.common.invalidPhone],
-    ["a short password", { ...newDispatcher, password: "1234567" }, azUsers.passwordShort],
-    ["a long password", { ...newDispatcher, password: "ə".repeat(37) }, azUsers.passwordLong],
+    ["no e-mail", { ...newOffice, email: "" }, azUsers.emailInvalid],
+    ["a number as the e-mail", { ...newOffice, email: "0500000009" }, azUsers.emailInvalid],
+    ["the internal domain", { ...newOffice, email: PHONE_EMAIL }, azUsers.emailInvalid],
+    ["a bad phone", { ...newOffice, phone: "123" }, az.common.invalidPhone],
+    ["a short password", { ...newOffice, password: "1234567" }, azUsers.passwordShort],
+    ["a long password", { ...newOffice, password: "ə".repeat(37) }, azUsers.passwordLong],
   ])("refuses %s", async (_, fields, error) => {
     userClient();
     await expect(create(fields)).resolves.toEqual({ error });
@@ -253,7 +255,7 @@ describe("createUser", () => {
   });
 
   test.each([
-    [newDispatcher, azUsers.emailTaken],
+    [newOffice, azUsers.emailTaken],
     [newTechnician, azUsers.phoneTaken],
   ])("names the duplicate login", async (fields, error) => {
     userClient();
@@ -294,6 +296,8 @@ describe("updateUser", () => {
     expect(admin.writes).toEqual([
       ["update", { full_name: "Renamed", phone: "+994500000008", role_id: TECHNICIAN }],
       ["email", { email: "994500000008@phone.qrservis.local", email_confirm: true }],
+      ["unlink", TARGET],
+      ["update", { telegram_chat_id: null }],
     ]);
   });
 
@@ -324,7 +328,7 @@ describe("updateUser", () => {
     userClient();
     const admin = adminClient();
     await expect(update(moved)).resolves.toEqual({ ok: az.common.saved });
-    expect(admin.names()).toEqual(["update"]);
+    expect(admin.names()).toEqual(["update", "unlink", "update"]);
   });
 
   test.each([
@@ -335,6 +339,12 @@ describe("updateUser", () => {
     const admin = adminClient(account);
     await expect(update(fields)).resolves.toEqual({ error: azUsers.phoneRequired });
     expect(admin.writes).toEqual([]);
+  });
+
+  test("says so when the old Telegram chat stays connected", async () => {
+    userClient();
+    adminClient({ ...technician, fail: { unlink: { message: "boom" } } });
+    await expect(update(moved)).resolves.toEqual({ error: azUsers.telegramKept });
   });
 
   test("does not ask about a role that does not change", async () => {
@@ -391,12 +401,14 @@ describe("deactivate, reactivate, reset", () => {
     expect(admin.names()).toEqual(done);
   });
 
-  test("reset sets the password and then revokes the sessions", async () => {
+  test("reset sets the password, forgets Telegram and revokes the sessions", async () => {
     userClient();
     const admin = adminClient();
     await expect(reset()).resolves.toEqual({ ok: azUsers.passwordChanged });
     expect(admin.writes).toEqual([
       ["password", { password: PASSWORD }],
+      ["unlink", TARGET],
+      ["update", { telegram_chat_id: null }],
       ["revoke_sessions", { target_id: TARGET }],
     ]);
   });

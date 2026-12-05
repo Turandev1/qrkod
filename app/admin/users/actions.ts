@@ -10,6 +10,7 @@ import { requirePermission } from "@/lib/auth/session";
 import { field, isUuid, type FormState } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
 import { azUsers } from "@/lib/i18n/az/users";
+import { disconnectChat } from "@/lib/notifications/connect";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isPhoneLogin, needsPhone } from "./account";
@@ -183,8 +184,11 @@ export async function updateUser(
     }
   }
 
+  // A new number may mean the account was handed to another person.
+  const handedOver = phone !== before.data.phone && !(await disconnectChat(id));
+
   refresh();
-  return { ok: az.common.saved };
+  return handedOver ? { error: azUsers.telegramKept } : { ok: az.common.saved };
 }
 
 export async function resetPassword(
@@ -206,12 +210,15 @@ export async function resetPassword(
     log("Could not change the password:", changed.error);
     return { error: az.common.failed };
   }
+  // The person who knew the old password may also have connected their own Telegram.
+  const disconnected = await disconnectChat(id);
   // After the change, so nobody can sign in again with the old password in between.
   const revoked = await admin.rpc("revoke_sessions", { target_id: id });
   if (revoked.error) {
     log(`Sessions of ${id} survived a password reset:`, revoked.error);
     return { error: azUsers.revokeFailed };
   }
+  if (!disconnected) return { error: azUsers.telegramKept };
   return { ok: azUsers.passwordChanged };
 }
 

@@ -115,7 +115,17 @@ export default async function CustomersPage({
               {customers.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    <strong>{c.name}</strong>{" "}
+                    <strong>
+                      {can.has("equipment.view") ? (
+                        <Link
+                          href={`/admin/equipment?customer=${c.id}${archived ? "&archived=1" : ""}`}
+                        >
+                          {c.name}
+                        </Link>
+                      ) : (
+                        c.name
+                      )}
+                    </strong>{" "}
                     {archived && <span className="badge">{az.common.archived}</span>}
                   </td>
                   <td>{c.address}</td>

@@ -1,16 +1,24 @@
 // can_manage_user, permissions_of and revoke_sessions (account management).
 import { randomUUID } from "node:crypto";
 import { describe, expect, test } from "vitest";
-import { ROLE_KEYS, type RoleKey } from "@/lib/rbac/permissions";
-import { expectDenied, MARK, must, withOverrides, type Persona, type World } from "../fixtures";
+import {
+  expectDenied,
+  MARK,
+  must,
+  SIGNED_IN,
+  withOverrides,
+  type Persona,
+  type SignedIn,
+  type World,
+} from "../fixtures";
 
-const TARGETS = ["super_admin", "admin", "dispatcher", "technician"] as const satisfies Persona[];
+const TARGETS = SIGNED_IN;
 
 /** Which of TARGETS each actor may change. Nobody changes themselves. */
-const MANAGEABLE: Record<RoleKey, readonly Persona[]> = {
-  super_admin: ["admin", "dispatcher", "technician"],
-  admin: ["dispatcher", "technician"],
-  dispatcher: [],
+const MANAGEABLE: Record<SignedIn, readonly Persona[]> = {
+  super_admin: ["admin", "staff", "technician"],
+  admin: ["staff", "technician"],
+  staff: [],
   technician: [],
 };
 
@@ -60,7 +68,7 @@ export function managementTests(world: () => World) {
   });
 
   describe("account management", () => {
-    test.each(ROLE_KEYS)("can_manage_user as %s", async (actor) => {
+    test.each(SIGNED_IN)("can_manage_user as %s", async (actor) => {
       for (const target of TARGETS) {
         expect(await ask(actor, target), `${actor} -> ${target}`).toBe(
           MANAGEABLE[actor].includes(target),
@@ -69,29 +77,29 @@ export function managementTests(world: () => World) {
     });
 
     test("an account that was given user management counts as an admin", async () => {
-      await withOverrides(world(), "dispatcher", { "users.edit": true }, async () => {
-        expect(await ask("admin", "dispatcher")).toBe(false);
-        expect(await ask("super_admin", "dispatcher")).toBe(true);
+      await withOverrides(world(), "staff", { "users.edit": true }, async () => {
+        expect(await ask("admin", "staff")).toBe(false);
+        expect(await ask("super_admin", "staff")).toBe(true);
       });
     });
 
     test("nobody manages an account that can do more than they can", async () => {
       await withOverrides(world(), "admin", { "reports.view": false }, async () => {
-        await withOverrides(world(), "dispatcher", { "reports.view": true }, async () => {
-          expect(await ask("admin", "dispatcher")).toBe(false);
+        await withOverrides(world(), "staff", { "reports.view": true }, async () => {
+          expect(await ask("admin", "staff")).toBe(false);
         });
       });
     });
 
     test("nobody gives a role that can do more than they can", async () => {
-      const canGive = async (role: RoleKey) =>
+      const canGive = async (role: SignedIn) =>
         must(
           await world().user.admin.client.rpc("can_manage_role", {
             target_role_id: world().roleId[role],
           }),
         );
       await withOverrides(world(), "admin", { "tickets.close": false }, async () => {
-        expect(await canGive("dispatcher")).toBe(false);
+        expect(await canGive("staff")).toBe(false);
         // tickets.work does not count: only technicians have it.
         expect(await canGive("technician")).toBe(true);
       });
@@ -103,7 +111,7 @@ export function managementTests(world: () => World) {
       });
     });
 
-    test.each(ROLE_KEYS)("%s cannot call the server-only functions", async (role) => {
+    test.each(SIGNED_IN)("%s cannot call the server-only functions", async (role) => {
       const db = world().user[role].client;
       const target_id = world().user.technician.id;
       expectDenied(await db.rpc("permissions_of", { target_id }));

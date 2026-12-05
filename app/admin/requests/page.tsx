@@ -1,35 +1,54 @@
 import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
+import { EmptyState } from "@/components/empty-state";
+import { PageHeader } from "@/components/page-header";
+import { StatusBadge } from "@/components/status-badge";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
 import { azRequests } from "@/lib/i18n/az/requests";
 import { azTickets, formatDateTime } from "@/lib/i18n/az/tickets";
 import { selectAll } from "@/lib/supabase/select-all";
 import { createClient } from "@/lib/supabase/server";
-import { OPEN_STATUSES, TICKET_STATUSES } from "@/lib/tickets/status";
+import { ticketAction } from "@/lib/tickets/actions";
+import { canPerform, OPEN_STATUSES, TICKET_STATUSES } from "@/lib/tickets/status";
 import { listAssignableTechnicians } from "@/lib/tickets/technicians";
-import styles from "./requests.module.css";
 import {
   createdRange,
   matchesSearch,
   needsReassign,
   parseFilters,
+  type Filters,
   type SearchParams,
 } from "./filters";
+import { countByStatus } from "./progress";
+import styles from "./requests.module.css";
 
 const text = azRequests;
 
-export default async function DispatchPage({
+/** The list's address with another status and the same other filters. */
+function tabHref(filters: Filters, status: Filters["status"]) {
+  const params = new URLSearchParams();
+  if (filters.query) params.set("q", filters.query);
+  if (status !== "open") params.set("status", status);
+  if (filters.technicianId) params.set("technician", filters.technicianId);
+  if (filters.from) params.set("from", filters.from);
+  if (filters.to) params.set("to", filters.to);
+  return params.size ? `/admin/requests?${params}` : "/admin/requests";
+}
+
+export default async function RequestsPage({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  await requirePermission("tickets.view");
+  const user = await requirePermission("tickets.view");
   const filters = parseFilters(await searchParams);
   const { query, status, technicianId, from, to } = filters;
   const created = createdRange(filters);
 
   const supabase = await createClient();
   const [all, assignable] = await Promise.all([
+    // Every status: the tabs count them.
     selectAll((first, last) => {
       let rows = supabase
         .from("tickets")
@@ -38,8 +57,6 @@ export default async function DispatchPage({
           "id, number, status, fault_type, contact_phone, created_at, technician_id, customers(name), equipment(code), technician:profiles!technician_id(full_name)",
         )
         .is("deleted_at", null);
-      if (status === "open") rows = rows.in("status", OPEN_STATUSES);
-      else if (status !== "all") rows = rows.eq("status", status);
       if (created.gte) rows = rows.gte("created_at", created.gte);
       if (created.lt) rows = rows.lt("created_at", created.lt);
       return rows
@@ -50,7 +67,7 @@ export default async function DispatchPage({
     listAssignableTechnicians(),
   ]);
 
-  const tickets = all.filter(
+  const found = all.filter(
     (t) =>
       (!technicianId || t.technician_id === technicianId) &&
       matchesSearch(query, {
@@ -59,6 +76,13 @@ export default async function DispatchPage({
         code: t.equipment?.code,
         phone: t.contact_phone,
       }),
+  );
+  const counts = countByStatus(found);
+  const openCount = OPEN_STATUSES.reduce((sum, s) => sum + counts[s], 0);
+  const tickets = found.filter(
+    (t) =>
+      status === "all" ||
+      (status === "open" ? OPEN_STATUSES.includes(t.status) : t.status === status),
   );
 
   // Whoever can be assigned, plus former technicians who appear on these tickets.
@@ -70,13 +94,31 @@ export default async function DispatchPage({
     technicians.set(technicianId, text.selectedTechnician);
   }
 
+  const tabs = [
+    { value: "open", label: text.openTickets, count: openCount },
+    ...TICKET_STATUSES.map((s) => ({ value: s, label: azTickets.statuses[s], count: counts[s] })),
+    { value: "all", label: text.allStatuses, count: found.length },
+  ] as const;
+
   return (
     <>
-      <div className="page-head">
-        <h1>{az.sections.dispatch}</h1>
-      </div>
+      <PageHeader title={az.sections.requests} subtitle={text.summary(tickets.length, counts.new)} />
 
-      <form className="toolbar" key={JSON.stringify(filters)}>
+      <nav className={styles.tabs} aria-label={text.statusTabs}>
+        {tabs.map((tab) => (
+          <Link
+            key={tab.value}
+            href={tabHref(filters, tab.value)}
+            data-status={tab.value}
+            aria-current={tab.value === status ? "page" : undefined}
+          >
+            {tab.label}
+            <span className={styles.count}>{tab.count}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <form className="toolbar" action="/admin/requests" key={JSON.stringify(filters)}>
         <input
           name="q"
           type="search"
@@ -85,19 +127,7 @@ export default async function DispatchPage({
           aria-label={az.common.search}
           defaultValue={query}
         />
-        <select
-          name="status"
-          aria-label={azTickets.status}
-          defaultValue={status === "open" ? "" : status}
-        >
-          <option value="">{text.openTickets}</option>
-          <option value="all">{text.allStatuses}</option>
-          {TICKET_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {azTickets.statuses[s]}
-            </option>
-          ))}
-        </select>
+        {status !== "open" && <input type="hidden" name="status" value={status} />}
         <select name="technician" aria-label={azTickets.technician} defaultValue={technicianId}>
           <option value="">{text.allTechnicians}</option>
           {[...technicians]
@@ -119,41 +149,78 @@ export default async function DispatchPage({
       </form>
 
       {tickets.length === 0 ? (
-        <p className="muted">{az.common.empty}</p>
+        <EmptyState title={text.nothing} />
       ) : (
-        <div className="table-wrap">
+        <div className={`table-wrap ${styles.list}`}>
           <table>
             <thead>
               <tr>
                 <th>{azTickets.number}</th>
-                <th>{azTickets.openedAt}</th>
                 <th>{azTickets.status}</th>
                 <th>{azTickets.store}</th>
-                <th>{azTickets.equipment}</th>
                 <th>{azTickets.fault}</th>
                 <th>{azTickets.contactPhone}</th>
                 <th>{azTickets.technician}</th>
+                <th>{az.common.actions}</th>
               </tr>
             </thead>
             <tbody>
               {tickets.map((t) => {
                 const stranded = needsReassign(t, assignable);
+                const seen = { status: t.status, technicianId: t.technician_id };
+                const href = `/admin/requests/${t.id}`;
+                const nextLink =
+                  t.status === "accepted" && canPerform("assign", seen, user)
+                    ? text.sendToTechnician
+                    : t.status === "awaiting_confirmation" && canPerform("close", seen, user)
+                      ? text.reviewAndClose
+                      : null;
                 return (
-                  <tr key={t.id} className={stranded ? styles.stranded : undefined}>
-                    <td>
-                      <Link href={`/admin/requests/${t.id}`}>{t.number}</Link>
+                  <tr
+                    key={t.id}
+                    data-status={t.status}
+                    className={stranded ? styles.stranded : undefined}
+                  >
+                    <td data-label={azTickets.number}>
+                      <Link href={href} className={styles.number}>
+                        {azTickets.number}
+                        {t.number}
+                      </Link>
+                      <div className="muted">{formatDateTime(t.created_at)}</div>
                     </td>
-                    <td className={styles.nowrap}>{formatDateTime(t.created_at)}</td>
-                    <td>
-                      <span className="badge">{azTickets.statuses[t.status]}</span>
+                    <td data-label={azTickets.status}>
+                      <StatusBadge status={t.status} />
                     </td>
-                    <td>{t.customers?.name}</td>
-                    <td className={styles.nowrap}>{t.equipment?.code}</td>
-                    <td>{azTickets.faults[t.fault_type]}</td>
-                    <td className={styles.nowrap}>{t.contact_phone}</td>
-                    <td>
-                      {t.technician?.full_name}
+                    <td data-label={azTickets.store}>
+                      <strong>{t.customers?.name}</strong>
+                      <div className="muted">{t.equipment?.code}</div>
+                    </td>
+                    <td data-label={azTickets.fault}>{azTickets.faults[t.fault_type]}</td>
+                    <td data-label={azTickets.contactPhone} className={styles.nowrap}>
+                      {t.contact_phone}
+                    </td>
+                    <td data-label={azTickets.technician}>
+                      {t.technician?.full_name ?? "—"}
                       {stranded && <div className="error">{text.needsReassign}</div>}
+                    </td>
+                    <td data-label={az.common.actions}>
+                      <div className="row-actions">
+                        <Link href={href} className="button secondary small">
+                          {text.view}
+                        </Link>
+                        {canPerform("accept", seen, user) && (
+                          <ActionForm
+                            action={ticketAction.bind(null, t.id, "accept", seen)}
+                            submitLabel={azTickets.actions.accept}
+                            buttonClassName="small"
+                          />
+                        )}
+                        {nextLink && (
+                          <Link href={`${href}#actions`} className="button small">
+                            {nextLink}
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
