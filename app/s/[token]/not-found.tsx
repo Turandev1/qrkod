@@ -1,6 +1,6 @@
 import { az } from "@/lib/i18n/az";
 import { azRequest } from "@/lib/i18n/az-request";
-import styles from "../request.module.css";
+import styles from "./request.module.css";
 
 // A scanned sticker of an archived or unknown fridge.
 export default function NotFound() {

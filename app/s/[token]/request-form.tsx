@@ -9,13 +9,13 @@ import {
 } from "react";
 import { azRequest as text } from "@/lib/i18n/az-request";
 import { azTickets } from "@/lib/i18n/az-tickets";
-import type { Upload } from "@/lib/tickets/create";
+import type { RequestError, Upload } from "@/lib/tickets/create";
 import { FILE_TYPES, MAX_FILES } from "@/lib/tickets/file-rules";
 import { FAULT_TYPES } from "@/lib/tickets/status";
 import { prepareFile } from "@/lib/uploads/prepare";
 import { createSender, uploadFiles } from "@/lib/uploads/send";
-import styles from "../request.module.css";
-import { submitRequest, type RequestError } from "./actions";
+import styles from "./request.module.css";
+import { submitRequest } from "./actions";
 
 interface Attached {
   id: number;

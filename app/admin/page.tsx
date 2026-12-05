@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ADMIN_SECTIONS } from "@/lib/admin/sections";
+import { ADMIN_SECTIONS } from "@/lib/navigation";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
 

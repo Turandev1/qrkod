@@ -7,10 +7,11 @@ import { isUuid } from "@/lib/forms";
 import { az } from "@/lib/i18n/az";
 import { azTech } from "@/lib/i18n/az-tech";
 import { azTickets, formatDateTime } from "@/lib/i18n/az-tickets";
+import { mapUrl, telHref } from "@/lib/links";
 import { createClient } from "@/lib/supabase/server";
 import { ticketAction } from "@/lib/tickets/actions";
 import { MAX_TEXT } from "@/lib/tickets/perform";
-import { mapUrl, technicianActions, telHref } from "../helpers";
+import { technicianActions } from "@/lib/tickets/status";
 import styles from "../tech.module.css";
 
 export default async function TechTicketPage({ params }: { params: Promise<{ id: string }> }) {

@@ -121,6 +121,10 @@ export function availableActions(ticket: TicketState, actor: Actor): TicketActio
   );
 }
 
+/** The steps of the assigned technician; other actions the user may have belong to dispatch. */
+export const technicianActions = (ticket: TicketState, actor: Actor): TicketAction[] =>
+  availableActions(ticket, actor).filter((action) => "ownOnly" in TICKET_ACTIONS[action]);
+
 /** The history event of an action. The names are the unified ones of MVP section 7. */
 export function eventOf(action: TicketAction): string {
   if (action === "assign") return "ticket.assigned";

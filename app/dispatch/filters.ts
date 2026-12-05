@@ -1,7 +1,7 @@
 // The list's filters. Everything here comes from the URL, so an invalid value is ignored.
 import { isUuid } from "@/lib/forms";
+import { matches } from "@/lib/search";
 import { REASSIGNABLE_STATUSES, TICKET_STATUSES, type TicketStatus } from "@/lib/tickets/status";
-import { matches } from "../admin/customers/matches";
 
 export interface Filters {
   query: string;

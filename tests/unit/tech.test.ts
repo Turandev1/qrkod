@@ -2,12 +2,17 @@
 import { isValidElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import TechTicketPage from "@/app/tech/[id]/page";
-import { mapUrl, technicianActions, telHref } from "@/app/tech/helpers";
 import TechPage from "@/app/tech/page";
 import { ActionForm } from "@/components/action-form";
+import { mapUrl, telHref } from "@/lib/links";
 import { PERMISSIONS, ROLE_PERMISSIONS, type Permission } from "@/lib/rbac/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { OPEN_STATUSES, TICKET_STATUSES, type TicketStatus } from "@/lib/tickets/status";
+import {
+  OPEN_STATUSES,
+  technicianActions,
+  TICKET_STATUSES,
+  type TicketStatus,
+} from "@/lib/tickets/status";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 

@@ -5,8 +5,8 @@ import { azRequest } from "@/lib/i18n/az-request";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MAX_TEXT } from "@/lib/tickets/perform";
 import { OPEN_STATUSES } from "@/lib/tickets/status";
-import { isQrToken } from "../qr-token";
-import styles from "../request.module.css";
+import { isQrToken } from "./qr-token";
+import styles from "./request.module.css";
 import { RequestForm } from "./request-form";
 
 // The page behind the printed QR code. No login: it reads with service_role and may show

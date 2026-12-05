@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { NavLink } from "@/components/nav-link";
 import { SidebarMenu } from "@/components/sidebar-menu";
-import { ADMIN_SECTIONS } from "@/lib/admin/sections";
+import { ADMIN_SECTIONS } from "@/lib/navigation";
 import { signOut } from "@/lib/auth/actions";
 import { requireUser } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";

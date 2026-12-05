@@ -1,5 +1,5 @@
 // Text of the public request page (/s/<qr_token>).
-import type { RequestError } from "@/app/s/[token]/actions";
+import type { RequestError } from "@/lib/tickets/create";
 import type { FileProblem } from "@/lib/uploads/prepare";
 import { MAX_FILES, MAX_VIDEO_BYTES } from "@/lib/tickets/file-rules";
 import { az } from "./az";

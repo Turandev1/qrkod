@@ -6,7 +6,6 @@ import {
   restoreCustomer,
   updateCustomer,
 } from "@/app/admin/customers/actions";
-import { matches } from "@/app/admin/customers/matches";
 import NewCustomerPage from "@/app/admin/customers/new/page";
 import CustomersPage from "@/app/admin/customers/page";
 import EditEquipmentPage from "@/app/admin/equipment/[id]/page";
@@ -21,6 +20,7 @@ import EquipmentPage from "@/app/admin/equipment/page";
 import { az } from "@/lib/i18n/az";
 import { azDirectory } from "@/lib/i18n/az-directory";
 import { PERMISSIONS, type Permission } from "@/lib/rbac/permissions";
+import { matches } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));

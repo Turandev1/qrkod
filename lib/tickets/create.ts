@@ -37,6 +37,9 @@ export type CreateTicketResult =
   | { ok: true; number: number; uploads: Upload[] }
   | { ok: false; error: CreateTicketError };
 
+/** What the public form can show: also a refusal made before a ticket is attempted. */
+export type RequestError = CreateTicketError | "rate_limit" | "failed";
+
 const isFaultType = (value: string): value is FaultType =>
   (FAULT_TYPES as readonly string[]).includes(value);
 

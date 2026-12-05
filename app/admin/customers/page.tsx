@@ -5,10 +5,10 @@ import { PageHeader } from "@/components/page-header";
 import { requirePermission } from "@/lib/auth/session";
 import { az } from "@/lib/i18n/az";
 import { azDirectory } from "@/lib/i18n/az-directory";
+import { matches } from "@/lib/search";
 import { selectAll } from "@/lib/supabase/select-all";
 import { createClient } from "@/lib/supabase/server";
 import { archiveCustomer, restoreCustomer } from "./actions";
-import { matches } from "./matches";
 
 const text = azDirectory.customers;
 

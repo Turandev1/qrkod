@@ -7,16 +7,15 @@ import { normalizePhone } from "@/lib/auth/identifier";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   createTicket,
-  type CreateTicketError,
   type CreateTicketResult,
   type NewTicket,
+  type RequestError,
 } from "@/lib/tickets/create";
 import { checkFile, MAX_FILES, type FileInfo } from "@/lib/tickets/file-rules";
 import { MAX_TEXT } from "@/lib/tickets/perform";
 import { FAULT_TYPES } from "@/lib/tickets/status";
-import { isQrToken } from "../qr-token";
+import { isQrToken } from "./qr-token";
 
-export type RequestError = CreateTicketError | "rate_limit" | "failed";
 export type RequestResult =
   | Extract<CreateTicketResult, { ok: true }>
   | { ok: false; error: RequestError };
